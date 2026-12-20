@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zlecenia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Rejestrator zleceń</title>
+<style>:root{--gold:#d4af37;--gr:#22c55e;--o:#f97316;--bg:#0a0a0a;--card:#161616;--t:#f4f1e8;--m:#9b9585;--b:#2e2e2e}
+*{box-sizing:border-box;margin:0}
+body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.w{max-width:520px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:12px;letter-spacing:.1em;color:var(--gold);margin-bottom:10px;text-transform:uppercase}
+h3{margin-bottom:12px;color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 12px;border-bottom:2px solid var(--gold);margin-bottom:14px}
+.top b{font-size:20px;color:var(--gold);letter-spacing:.04em}.top button{border:0;background:none;font-size:22px;cursor:pointer;color:var(--gold)}
+.btn{width:100%;padding:18px;border:0;border-radius:14px;font:700 18px system-ui;cursor:pointer;margin-bottom:10px}
+.btn small{display:block;font-weight:400;font-size:15px;opacity:.85;margin-top:2px}
+.btn:disabled{opacity:.35}
+.g{background:linear-gradient(180deg,#e6c24f,#c9a227);color:#0a0a0a}
+.ok2{background:var(--gr);color:#04210f}
+.o{background:var(--o);color:#1a0a00}
+.n{background:#262626;color:var(--t);border:1px solid var(--b)}
+.sel{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input,select,textarea{width:100%;padding:14px;border:1px solid #3a3a3a;border-radius:12px;font:inherit;background:#0f0f0f;color:var(--t);margin-bottom:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+textarea{min-height:110px}
+label{font-size:13px;color:var(--m);display:block;margin-bottom:4px}
+#zip{font-size:26px;text-align:center;letter-spacing:2px;color:var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0f0f0f;border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:18px 4px;border:0;background:none;font:700 14px system-ui;color:var(--m);letter-spacing:.06em;white-space:nowrap}
+input[type=date],input[type=time]{color-scheme:dark;min-height:50px}
+.clk{font:700 52px ui-monospace,Menlo,monospace;color:var(--gold);text-align:center;padding:14px 0;letter-spacing:.02em}
+nav .on{color:var(--gold);box-shadow:inset 0 3px var(--gold)}
+.hide{display:none!important}
+.big{font-size:36px;font-weight:700;color:var(--gr)}.mut{color:var(--m);font-size:14px}
+.gr{color:var(--gr)}
+.cnt{margin-top:8px;font-weight:700;color:var(--gold)}
+.line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b)}
+.line:last-child{border:0}
+.line b{color:var(--gr)}.line b.k{color:var(--t)}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#04210f}
+.ok{background:var(--gr)}.no{background:var(--o);color:#1a0a00}
+.ord .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ord .p{font-weight:700;color:var(--gr);font-size:18px}
+.ord .e.d{border-color:#ef4444;color:#ef4444;margin-left:8px}
+.btn.dl{background:#3b0d0d;color:#fca5a5;border:1px solid #7f1d1d;margin-top:4px}
+.ord .e{margin-top:8px;padding:8px 14px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:10px;font-weight:600;cursor:pointer}
+.note{background:#241d0a;color:#f0dfa0;border-left:3px solid var(--gold);border-radius:8px;padding:8px;margin-top:6px;font-size:14px}
+.arch button{margin:0 6px 6px 0;padding:10px 14px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:10px;cursor:pointer;font:inherit}
+#modal{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#modal>div{background:var(--card);border:1px solid var(--gold);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);color:#fff;padding:12px 20px;border-radius:12px;z-index:20;font-weight:600;max-width:92%}
+.warn{background:#2a1a08;color:#fdba74;padding:10px;border-radius:10px;margin-bottom:10px}
+.vl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--b)}.sm{padding:8px 14px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:10px;font-weight:600;cursor:pointer}#sync{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.tm{position:relative;text-align:center;border-radius:18px;background:linear-gradient(145deg,#1d1808,#0c0c0c 55%,#1a1607)}
+.tm-main{padding:16px 10px 14px;border:1px solid var(--gold);box-shadow:0 0 0 4px #0a0a0a,0 0 0 5px rgba(212,175,55,.6),0 0 30px rgba(212,175,55,.2),inset 0 0 24px rgba(212,175,55,.1);margin:6px 5px 0}
+.tm-day{padding:10px 10px 8px;border:1px solid rgba(212,175,55,.5);box-shadow:inset 0 0 16px rgba(212,175,55,.07);margin:20px 5px 0;border-radius:14px}
+.tm .cl{display:flex;align-items:center;gap:10px;justify-content:center;font-size:12px;letter-spacing:.28em;color:var(--gold);font-weight:600}
+.tm .cl::before,.tm .cl::after{content:'';flex:0 0 28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.tm .cl::after{transform:scaleX(-1)}
+.tm .clk{background:linear-gradient(180deg,#f6e27a,#d4af37 55%,#a8861f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(212,175,55,.35));padding:6px 0 2px;font-size:36px}
+.tm-main .clk{font-size:56px;padding:10px 0 6px}
+.dt summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:18px;color:var(--gold)}
+.dt summary::-webkit-details-marker{display:none}
+.dt summary::after{content:'▾';width:36px;height:36px;border-radius:50%;background:var(--gold);color:#0a0a0a;display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .2s}
+.dto summary{color:var(--o)}.dto summary::after{background:var(--o)}
+.dt[open] summary::after{transform:rotate(180deg)}
+.sub{display:flex;gap:8px;margin-bottom:12px}.sub button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--b);background:#262626;color:var(--m);font:700 14px system-ui;letter-spacing:.04em}.sub button.on{background:var(--gold);color:#0a0a0a;border-color:var(--gold)}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.calh b{font-size:18px;color:var(--gold)}.calh button{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold);font-size:20px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal .ch{font-size:12px;color:var(--m);text-align:center;padding-bottom:2px}
+.cd{aspect-ratio:1;border-radius:10px;border:0;font:700 15px system-ui;display:flex;align-items:center;justify-content:center;padding:0}
+.cw{background:var(--gold);color:#0a0a0a}.cf{background:var(--gr);color:#04210f}.cx{background:#1c1c1c;color:var(--m)}.ct{outline:2px solid #fff;outline-offset:1px}
+.leg{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--m)}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.row>*{min-width:0}input[type=date],input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;display:block;text-align:left;padding:14px 10px}input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0}
+</style></head><body>
+<div class="w">
+<div class="top"><b>Rejestrator zleceń</b><button onclick="settings()" title="Ustawienia">⚙</button></div>
+<div id="sync" class="warn hide"></div>
+
+<section id="add">
+ <div class="card" id="s1"><h2>1. Usługa</h2>
+  <button class="btn g" data-svc="Montaż">MONTAŻ<small data-pr="Montaż">165,00 zł</small></button>
+  <button class="btn g" data-svc="Wymiarowanie">WYMIAROWANIE<small data-pr="Wymiarowanie">173,30 zł</small></button></div>
+ <div class="card hide" id="s2"><h2>2. Status</h2>
+  <button class="btn ok2" data-st="Zakończone">ZAKOŃCZONE</button>
+  <button class="btn o" data-st="Niezakończone">NIEZAKOŃCZONE</button></div>
+ <div class="card hide" id="s3"><h2>Uwagi</h2>
+  <textarea id="notes" placeholder="Powód niezakończenia (opcjonalnie), np. klient nieobecny"></textarea>
+  <button class="btn n" id="nx">Dalej →</button></div>
+ <div class="card hide" id="s4"><h2>Kod pocztowy</h2>
+  <input id="zip" inputmode="numeric" placeholder="XX-XXX" autocomplete="off">
+  <div id="djinfo" class="note hide" style="margin:0 0 10px;font-weight:600"></div>
+  <div id="aew" class="hide"><label>Kto wykonał zlecenie</label><select id="aemp"></select></div>
+  <button class="btn g" id="addbtn">DODAJ ZLECENIE</button></div>
+</section>
+
+<section id="tmr" class="hide">
+ <div class="card"><h2>Czas pracy</h2>
+  <div class="tm tm-main"><div class="cl">MIESIĄC</div><div class="clk" id="clk">00:00:00</div><div class="mut" style="font-size:12px">łączny czas pracy</div></div>
+  <div class="tm tm-day"><div class="cl">DZISIAJ</div><div class="clk" id="clkd">00:00:00</div><div class="mut" id="tbr" style="font-size:13px"></div></div>
+  <div class="mut" id="tinfo" style="text-align:center;margin:6px 0 12px"></div>
+  <button class="btn ok2" id="tstart">START</button>
+  <button class="btn n hide" id="tpause">PAUZA</button>
+  <button class="btn o hide" id="tstop">ZAKOŃCZ</button>
+  </div>
+ <div id="tres"></div>
+ <div id="thist"></div>
+</section>
+
+<section id="hist" class="hide">
+ <div class="sub"><button id="hs1" class="on" onclick="hsub('z')">ZLECENIA</button><button id="hs2" onclick="hsub('m')">MIESIĄC</button><button id="hs3" onclick="hsub('p')">PRACOWNICY</button></div>
+ <div id="hz">
+ <div id="stats"></div>
+ <button class="btn n" id="fnz">Niezakończone</button>
+ <div id="list"></div>
+ <div id="arch"></div>
+ <button class="btn g" id="cmb">ZAKOŃCZ MIESIĄC</button>
+ <button class="btn g hide" id="cyb">ZAKOŃCZ ROK</button>
+ </div>
+ <div id="hm" class="hide"></div>
+ <div id="hp" class="hide"></div>
+</section>
+</div>
+<nav><button id="n1" class="on" onclick="tab(1)">DODAJ</button><button id="n3" onclick="tab(3)">TIMER</button><button id="n2" onclick="tab(2)">HISTORIA</button></nav>
+<div id="modal" class="hide"><div></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+// Wklej adres wdrożenia Apps Script (lub ustaw w ⚙):
+const API_URL='';
+const ZONES={K:'30001 30002 30003 30004 30005 30006 30009 30010 30011 30012 30014 30015 30016 30017 30018 30019 30020 30021 30022 30023 30024 30033 30034 30035 30036 30037 30038 30039 30040 30041 30042 30043 30045 30046 30047 30048 30049 30050 30051 30052 30053 30054 30055 30056 30057 30058 30059 30060 30061 30062 30063 30065 30066 30067 30069 30070 30071 30072 30073 30074 30075 30076 30077 30078 30079 30081 30082 30084 30085 30086 30087 30091 30092 30093 30094 30095 30100 30101 30102 30103 30104 30105 30106 30107 30108 30109 30110 30111 30112 30114 30116 30117 30118 30119 30120 30121 30122 30123 30124 30126 30127 30128 30129 30130 30131 30132 30133 30134 30135 30136 30138 30139 30142 30143 30144 30145 30146 30147 30148 30149 30150 30198 30199 30201 30202 30203 30204 30205 30206 30207 30209 30210 30211 30212 30213 30214 30215 30216 30217 30218 30219 30220 30221 30222 30223 30224 30225 30227 30228 30229 30230 30231 30232 30233 30234 30235 30236 30237 30238 30239 30240 30241 30243 30244 30245 30246 30247 30248 30249 30250 30251 30252 30253 30254 30255 30298 30300 30301 30302 30303 30304 30305 30306 30307 30308 30309 30311 30312 30313 30314 30315 30316 30317 30318 30319 30320 30321 30322 30323 30324 30326 30327 30328 30329 30331 30332 30333 30334 30335 30336 30337 30346 30347 30348 30349 30350 30358 30361 30362 30363 30364 30373 30374 30376 30377 30379 30380 30381 30382 30383 30384 30385 30386 30387 30388 30389 30390 30391 30392 30393 30394 30395 30396 30397 30398 30399 30404 30405 30406 30407 30408 30409 30410 30411 30412 30413 30414 30415 30416 30417 30418 30419 30420 30421 30422 30423 30424 30425 30426 30427 30428 30429 30430 30431 30432 30433 30434 30435 30436 30437 30438 30439 30440 30441 30442 30443 30444 30445 30446 30447 30450 30498 30499 30500 30501 30502 30503 30504 30505 30506 30507 30508 30509 30510 30512 30513 30515 30516 30518 30519 30520 30521 30522 30523 30524 30525 30526 30527 30528 30529 30530 30531 30532 30533 30534 30535 30536 30537 30538 30539 30540 30542 30543 30544 30545 30546 30547 30548 30549 30550 30551 30552 30553 30554 30555 30556 30559 30560 30563 30564 30565 30566 30568 30570 30571 30572 30601 30602 30603 30604 30605 30606 30607 30608 30609 30610 30611 30612 30613 30614 30615 30616 30617 30618 30619 30620 30621 30622 30623 30624 30625 30626 30627 30628 30629 30630 30631 30632 30633 30634 30638 30639 30641 30643 30644 30645 30646 30647 30648 30649 30650 30651 30652 30653 30654 30655 30656 30657 30658 30659 30660 30661 30662 30663 30664 30665 30666 30667 30668 30669 30670 30681 30682 30683 30684 30685 30686 30687 30688 30689 30690 30691 30693 30694 30695 30697 30698 30699 30701 30702 30703 30704 30705 30707 30709 30710 30711 30712 30713 30714 30715 30716 30717 30718 30719 30720 30721 30722 30723 30724 30725 30726 30727 30728 30729 30730 30731 30732 30733 30734 30735 30736 30737 30739 30740 30741 30742 30758 30797 30798 30799 30800 30802 30803 30804 30805 30806 30807 30808 30809 30810 30811 30812 30813 30814 30815 30816 30817 30818 30819 30820 30821 30822 30823 30824 30825 30826 30827 30828 30829 30830 30833 30834 30835 30836 30837 30838 30851 30852 30853 30854 30855 30856 30857 30858 30863 30864 30865 30867 30868 30870 30898 30899 30900 30902 30940 30950 30951 30953 30954 30955 30956 30960 30961 30963 30965 30967 30968 30969 31000 31001 31002 31003 31004 31005 31006 31007 31008 31009 31010 31011 31012 31013 31014 31015 31016 31017 31018 31019 31020 31021 31022 31023 31024 31025 31026 31027 31028 31029 31030 31031 31032 31033 31034 31035 31036 31037 31038 31039 31041 31042 31043 31044 31045 31046 31047 31048 31049 31050 31051 31052 31053 31054 31055 31056 31057 31058 31059 31060 31061 31062 31063 31064 31065 31066 31067 31068 31069 31070 31071 31072 31073 31075 31080 31101 31102 31103 31104 31105 31106 31107 31108 31109 31110 31111 31112 31113 31114 31115 31116 31117 31118 31120 31121 31123 31124 31126 31127 31128 31130 31131 31132 31133 31134 31135 31136 31137 31138 31139 31140 31141 31142 31143 31144 31145 31146 31147 31148 31149 31150 31151 31152 31153 31154 31155 31156 31157 31158 31159 31160 31161 31162 31200 31201 31202 31203 31207 31209 31210 31212 31213 31214 31215 31216 31217 31220 31221 31222 31223 31224 31225 31226 31227 31228 31229 31230 31231 31232 31233 31234 31235 31236 31241 31242 31261 31262 31263 31264 31265 31266 31267 31268 31269 31270 31271 31272 31273 31274 31275 31276 31277 31278 31279 31280 31300 31301 31302 31303 31305 31306 31307 31308 31309 31310 31311 31312 31313 31314 31315 31316 31317 31318 31319 31320 31321 31322 31323 31324 31325 31326 31327 31328 31329 31330 31331 31332 31333 31334 31335 31336 31337 31338 31339 31340 31341 31342 31343 31344 31345 31346 31347 31348 31349 31350 31351 31352 31353 31354 31355 31356 31357 31358 31398 31401 31403 31404 31406 31408 31409 31410 31411 31413 31414 31416 31417 31418 31419 31420 31421 31422 31423 31424 31425 31426 31428 31429 31431 31432 31435 31436 31443 31444 31445 31446 31450 31452 31455 31456 31457 31460 31462 31463 31464 31465 31466 31467 31469 31470 31471 31474 31475 31476 31477 31478 31479 31480 31481 31482 31501 31502 31503 31504 31505 31506 31508 31509 31510 31511 31512 31513 31514 31515 31516 31517 31518 31519 31520 31521 31523 31524 31525 31526 31527 31529 31530 31531 31532 31534 31535 31536 31537 31538 31539 31540 31541 31542 31543 31545 31546 31547 31548 31552 31553 31557 31559 31560 31563 31564 31566 31567 31571 31572 31573 31574 31579 31580 31581 31586 31587 31588 31589 31603 31604 31605 31606 31607 31608 31609 31610 31612 31615 31616 31617 31618 31619 31620 31621 31622 31623 31624 31625 31626 31628 31630 31634 31635 31636 31637 31638 31640 31643 31644 31651 31670 31701 31702 31703 31704 31705 31706 31707 31708 31709 31710 31711 31712 31721 31722 31723 31724 31725 31726 31727 31750 31751 31752 31753 31754 31761 31762 31763 31764 31765 31766 31767 31768 31800 31801 31802 31803 31804 31807 31808 31809 31810 31812 31813 31814 31815 31816 31818 31819 31820 31826 31827 31828 31831 31832 31833 31834 31835 31836 31837 31839 31840 31841 31842 31843 31844 31845 31850 31851 31852 31853 31854 31855 31858 31859 31860 31861 31862 31863 31864 31865 31866 31867 31868 31869 31870 31871 31872 31873 31874 31875 31876 31877 31878 31881 31901 31902 31903 31905 31906 31907 31908 31909 31910 31911 31912 31913 31914 31915 31916 31917 31918 31919 31920 31921 31922 31923 31924 31925 31926 31927 31928 31929 31930 31931 31932 31933 31934 31935 31936 31937 31938 31939 31940 31941 31943 31944 31945 31946 31947 31948 31949 31950 31951 31952 31953 31954 31955 31956 31957 31958 31959 31960 31961 31962 31963 31964 31965 31966 31967 31968 31970 31971 31972 31973 31974 31975 31976 31977 31978 31979 31980 31981 31982 31983 31985 31987 31988 31989 31990 31992 31997 31998 31999 32002 32003 32020 32021 32043 32047 32048 32050 32060 32064 32077 32080 32081 32082 32083 32084 32085 32086 32087 32088 32089 32091',B1:'25001 25002 25003 25004 25005 25006 25007 25008 25009 25010 25011 25012 25014 25015 25016 25017 25018 25019 25020 25021 25022 25023 25024 25025 25026 25027 25028 25029 25030 25031 25032 25033 25034 25035 25036 25037 25038 25039 25040 25041 25042 25043 25044 25045 25046 25047 25090 25093 25101 25102 25103 25104 25105 25106 25107 25108 25109 25110 25111 25112 25113 25114 25115 25116 25117 25118 25119 25120 25121 25122 25123 25124 25125 25127 25128 25129 25130 25131 25132 25133 25134 25135 25136 25137 25138 25139 25140 25141 25142 25143 25144 25145 25146 25147 25148 25149 25150 25151 25152 25154 25155 25201 25202 25204 25205 25206 25208 25209 25210 25211 25212 25213 25214 25217 25218 25219 25220 25221 25222 25223 25224 25225 25226 25227 25228 25229 25230 25231 25232 25233 25236 25237 25252 25253 25254 25255 25257 25258 25259 25301 25302 25303 25304 25305 25306 25307 25308 25309 25310 25311 25312 25313 25314 25315 25316 25317 25318 25319 25320 25321 25322 25323 25324 25325 25326 25327 25328 25329 25330 25331 25332 25333 25334 25335 25336 25337 25338 25339 25340 25341 25342 25343 25344 25345 25346 25347 25348 25349 25350 25352 25353 25354 25355 25356 25357 25358 25359 25361 25362 25363 25364 25365 25366 25367 25368 25369 25370 25371 25372 25373 25375 25376 25377 25378 25379 25380 25381 25382 25383 25384 25385 25386 25387 25389 25390 25391 25392 25394 25395 25401 25402 25403 25405 25406 25408 25409 25410 25411 25412 25413 25414 25415 25416 25417 25418 25419 25420 25421 25422 25424 25425 25426 25429 25430 25431 25432 25433 25434 25435 25436 25437 25438 25439 25440 25441 25442 25443 25444 25445 25446 25447 25448 25449 25450 25451 25452 25453 25454 25455 25456 25457 25458 25459 25460 25470 25501 25502 25503 25504 25505 25506 25507 25508 25509 25510 25511 25512 25513 25514 25515 25516 25517 25518 25519 25520 25521 25522 25523 25524 25525 25526 25527 25528 25529 25530 25531 25532 25533 25534 25535 25536 25537 25538 25539 25540 25541 25542 25543 25544 25545 25546 25547 25548 25549 25550 25551 25552 25553 25554 25555 25556 25557 25558 25559 25560 25561 25562 25563 25564 25565 25566 25568 25601 25602 25604 25605 25606 25607 25608 25609 25610 25611 25612 25613 25614 25615 25616 25617 25618 25619 25620 25621 25622 25623 25624 25625 25626 25627 25628 25629 25630 25631 25632 25633 25634 25635 25636 25637 25638 25639 25640 25644 25645 25646 25647 25648 25649 25650 25651 25652 25653 25654 25655 25656 25657 25658 25659 25660 25661 25662 25663 25664 25665 25666 25667 25668 25669 25670 25671 25672 25673 25675 25677 25678 25679 25680 25681 25682 25701 25702 25703 25704 25705 25706 25707 25708 25709 25710 25711 25712 25713 25714 25715 25716 25717 25718 25719 25720 25721 25722 25723 25724 25725 25726 25727 25728 25729 25730 25731 25732 25733 25734 25735 25736 25737 25738 25739 25744 25745 25746 25749 25750 25751 25752 25753 25754 25755 25756 25757 25758 25759 25801 25802 25803 25804 25805 25806 25807 25808 25809 25810 25811 25812 25813 25814 25815 25816 25817 25818 25819 25820 25821 25822 25823 25824 25825 25826 25827 25828 25829 25851 25852 25900 25960 35001 35002 35005 35006 35010 35011 35015 35016 35017 35020 35021 35025 35026 35029 35030 35032 35033 35036 35037 35038 35040 35042 35045 35046 35050 35051 35052 35055 35056 35060 35061 35064 35065 35068 35069 35070 35073 35074 35075 35077 35078 35079 35080 35082 35083 35084 35086 35100 35101 35102 35103 35104 35105 35106 35107 35111 35112 35113 35114 35115 35116 35117 35118 35119 35120 35122 35124 35125 35201 35202 35203 35205 35206 35207 35208 35209 35210 35211 35213 35215 35216 35222 35223 35224 35225 35230 35231 35232 35233 35234 35235 35236 35241 35242 35301 35302 35303 35304 35305 35306 35307 35308 35309 35310 35311 35312 35313 35314 35315 35316 35317 35321 35322 35323 35324 35326 35327 35328 35329 35330 35332 35333 35404 35410 35501 35502 35503 35504 35505 35506 35507 35508 35509 35510 35511 35512 35513 35515 35516 35601 35602 35603 35604 35605 35606 35607 35608 35609 35610 35611 35612 35614 35615 35616 35617 35620 35622 35623 35624 35625 35626 35628 35629 35630 35900 35959',B2:'36001 36002 36003 36004 36007 36016 36017 36020 36024 36025 36030 36040 36041 36042 36043 36046 36047 36050 36051 36052 36053 36054 36055 36060 36061 36062 36065 36067 36068 36069 36071 36072 36073 36100 36101 36105 36106 36107 36110 36121 36122 36123 36125 36130 36145 36147 36200 36203 36204 36206 36207 36211 36212 36213 36220 36221 36230 36231 36233 36245 37100 37110 37111 37112 37114 37120 37121 37122 37123 37124 37125 37126 37127',B3:'26015 26020 26026 26027 26052 26060 26065 26070 26080 28100 28101 28102 28114 28129 28130 28131 28133 28136 28142 28160 28200 28203 28204 28220 28225 28230 28232 28236 28300 28305 28310 28313 28330 28340 28350 28362 28363 28366 28400 28404 28411 28425 28440 28500 28506 28512 28520 28530 29105 29106 30860 31364 32005 32006 32007 32010 32014 32015 32031 32040 32045 32046 32049 32051 32052 32053 32061 32065 32067 32070 32071 32075 32090 32095 32100 32104 32107 32109 32112 32120 32125 32126 32130 32200 32210 32218 32222 32241 32250 32300 32301 32302 32305 32306 32327 32340 32341 32342 32353 32354 32400 32401 32406 32410 32412 32414 32415 32420 32422 32425 32431 32432 32433 32434 32435 32436 32437 32438 32440 32442 32444 32445 32447 32500 32540 32541 32543 32545 32551 32555 32566 32640 32641 32700 32701 32702 32703 32704 32708 32709 32711 32712 32720 32722 32723 32724 32725 32731 32732 32733 32740 32741 32742 32744 32765 32800 32810 32813 32820 32821 32822 32823 32824 32825 32828 32830 32831 32840 32841 32842 32851 32852 32853 32854 32855 32856 32859 32860 32861 32862 32863 32864 32865 37200 37201 37203 37204 37205 37206 37207 37210 37220 37222 37223 37224 37225 37230 37231 37232 37300 37306 39100 39102 39103 39104 39105 39106 39107 39110 39111 39120 39121 39122 39123 39124 39126 39127',B4:'33100 33101 33102 33103 33104 33105 33106 33107 33108 33109 33110 33111 33112 33113 33114 33115 33121 33122 33130 33131 33132 33133 33140 33150 33151 33152 33156 33157 33158 33159 33160 33161 33162 33163 33164 33167 33170 33171 33172 33173 33180 33181 33182 33190 33191 33192 33200 33201 33202 33203 33204 33205 33206 33207 33210 33220 33221 33230 33240 33250 33251 33260 33262 33263 33264 33270 33271 33273 33300 33302 33303 33304 33305 33306 33307 33308 33309 33310 33311 33312 33314 33316 33318 33322 33323 33325 33326 33330 33331 33332 33333 33334 33335 33336 33340 33342 33343 33350 33351 33370 33380 33381 33383 33386 33388 33389 33390 33393 33394 33395 37500 37501 37502 37504 37505 37511 37512 37514 37541 37542 37543 37545 37550 37552 37554 37555 37560 37561 37562 37564 37565 39200 39201 39202 39203 39204 39205 39206 39207 39208 39209 39210 39211 39212 39213 39215 39216 39217 39218 39220 39221 39223 39224 39225 39230 39231 39232 39300 39301 39302 39303 39304 39305 39306 39307 39308 39309 39310 39311 39312 39313 39314 39315 39320 39321 39322 39331 39332 39333 39340 39442 39443 39450 39451 39460',B5:'34100 34101 34103 34104 34105 34106 34108 34112 34113 34114 34115 34116 34120 34121 34122 34123 34124 34125 34130 34141 34142 34143 34144 34145 34146 34200 34205 34206 34210 34211 34212 34219 34220 34221 34222 34231 34232 34233 34234 34235 34236 34240 34242 34323 34332 34400 34401 34402 34403 34404 34405 34406 34407 34408 34424 34425 34431 34432 34433 34434 34435 34436 34440 34441 34442 34443 34445 34450 34451 34452 34453 34460 34470 34471 34472 34480 34481 34482 34483 34484 34500 34501 34502 34503 34504 34505 34511 34512 34513 34514 34520 34521 34530 34531 34532 34600 34601 34602 34603 34604 34605 34606 34607 34608 34615 34617 34620 34623 34625 34642 34643 34650 34652 34654 34655 34700 34713 34721 34722 34723 34724 34730 34733 34734 34735 34736 34741 34745 37700 37701 37702 37704 37705 37706 37710 37712 37713 37714 37716 37717 37720 37722 37723 37724 37732 37733 37734 37740 37741 37742 37743 37744 37750 37751 37752 37753 37754 37755 38100 38102 38103 38111 38112 38114 38115 38116 38120 38121 38122 38123 38124 38125 38126 38130 38131 38200 38201 38203 38204 38207 38211 38212 38213 38214 38220 38222 38223 38230 38232 38241 38242 38243 38245 38246 38247 38300 38301 38302 38303 38304 38305 38306 38307 38311 38312 38315 38316 38320 38321 38322 38323 38324 38331 38333 38340 38350 38400 38401 38402 38406 38409 38410 38411 38420 38422 38423 38430 38440 38441 38450 38451 38454 38455 38456 38457 38458 38459 38460 38462 38471 38473 38480 38481 38483 38485 38500 38501 38502 38503 38504 38505 38506 38507 38512 38516 38524 38530 38532 38533 38534 38535 38540 38541 38542 38543 38600 38601 38604 38606 38607 38608 38610 38612 38623 38700 38709 38710 38711 38712 38713 38714 38722 42439'};
+const ZP={K:0,B1:40.78,B2:73.4,B3:89.71,B4:106.02,B5:122.33},ZM={};
+for(const k in ZONES)ZONES[k].split(' ').forEach(c=>ZM[c.slice(0,2)+'-'+c.slice(2)]=k);
+const dj=z=>ZM[z]?{k:ZM[z],p:ZP[ZM[z]]}:null;
+const eff=o=>{const d=dj(o.z);return(o.dj==null||(o.dj===0&&d&&d.k!='K'))?(d?.p||0):o.dj};
+const djTxt=z=>{const d=dj(z);return d?(d.k=='K'?'Dojazd: Kraków, bez dopłaty':'Dojazd '+d.k+': '+fmt(d.p)):'Dojazd: brak kodu w cenniku'};
+const MN=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'}).format(n);
+const r2=n=>Math.round(n*100)/100;
+const pl=n=>n==1?'zlecenie':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'zlecenia':'zleceń';
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('cfg')||'{}')}catch(e){}
+let AB={sv:0,d:0,n:0,b:{}},lastRev=0,abT=0,abBusy=0;try{Object.assign(AB,JSON.parse(localStorage.getItem('ab2')||'{}'));AB.b=JSON.parse(localStorage.getItem('abb')||'{}')}catch(e){}
+let E={list:[],asg:{},mo:{},snap:{}};try{E=Object.assign(E,JSON.parse(localStorage.getItem('emp')||'{}'))}catch(e){}
+const VAT=()=>cfg.vat??23;
+const PROV=()=>cfg.prov??12.5,PROVT=()=>String(PROV()).replace('.',','),prov=o=>o.p*PROV()/100; // prowizja firmy – tylko od kwoty usługi (bez dojazdu); w timerze przybliżenie, dokładną kwotę z faktury wpisujesz przy zamknięciu miesiąca
+const now=new Date(),NK=now.getFullYear()+'-'+(now.getMonth()+1);
+let S={orders:[],months:[],years:[]},F={m:'',nz:false},A={},busy=false,seq=0,lastLoad=0,loadTry=0;
+try{const c=JSON.parse(localStorage.getItem('S')||'null');if(c&&Array.isArray(c.orders))S=c}catch(e){} // ostatni stan z arkusza – start bez pustego ekranu
+const key=o=>o.y+'-'+o.m,closed=(y,m)=>S.months.some(x=>x.y==y&&x.m==m);
+/* ---------- KOLEJKA OFFLINE: dodanie / edycja / usunięcie zlecenia zapisuje się w telefonie i wysyła się samo, gdy wróci zasięg ---------- */
+let OB=[],flushing=false,authFail=false;try{OB=JSON.parse(localStorage.getItem('ob')||'[]')}catch(e){}if(!Array.isArray(OB))OB=[];
+const saveOB=()=>{try{localStorage.setItem('ob',JSON.stringify(OB))}catch(e){}};
+const pend=id=>OB.some(x=>(x.o&&x.o.id==id)||x.id==id);
+const price=sv=>(S.cfg&&S.cfg.price&&S.cfg.price[sv])||(sv=='Montaż'?165:173.3);
+const mkOrder=o=>({id:o.id,d:o.d,t:o.t,y:+o.d.slice(0,4),m:+o.d.slice(5,7),svc:o.svc,p:(S.cfg&&S.cfg.price&&S.cfg.price[o.svc])||(o.svc=='Montaż'?165:173.3),dj:o.dj,st:o.st,z:o.z,n:o.n});
+function ovl(d){ // nakłada operacje jeszcze niewysłane na stan z arkusza (bezpieczne przy powtórzeniu)
+  if(!OB.length||!d||!Array.isArray(d.orders))return d;
+  let L=d.orders.slice();
+  OB.forEach(x=>{
+    if(x.a=='add'){if(!L.some(q=>q.id==x.o.id))L.push(mkOrder(x.o))}
+    else if(x.a=='edit')L=L.map(q=>q.id==x.o.id?{...q,svc:x.o.svc,st:x.o.st,n:x.o.n,z:x.o.z}:q);
+    else if(x.a=='del')L=L.filter(q=>q.id!=x.id)});
+  return{...d,orders:L};
+}
+S=ovl(S);
+function pendUI(){if(OB.length)setSync('⏳ Czeka na wysłanie: '+OB.length+' · wyśle się po złapaniu zasięgu',true);else{const e=$('#sync');if(e&&e.textContent.indexOf('⏳')==0)setSync('')}}
+function enq(x){OB.push(x);saveOB();S=ovl(S);render();pendUI();flush()}
+async function flush(){
+  if(flushing||authFail||!OB.length||!(cfg.url||API_URL))return;
+  flushing=true;let dropped=false;
+  try{
+    while(OB.length){
+      const x=OB[0],batch=[];
+      if(x.a=='add'&&!x.s){for(const q of OB){if(q.a!='add'||q.s||batch.length>=50)break;batch.push(q)}}
+      try{
+        if(batch.length>1)await api({a:'addMany',items:batch.map(q=>q.o),vat:x.vat});
+        else await api(x.a=='del'?{a:'del',id:x.id,vat:x.vat}:{a:x.a,o:x.o,vat:x.vat});
+      }catch(e){
+        if(e.auth){authFail=true;toast(e.msg||'Błąd PIN-u',1);break}
+        if(!e.srv||e.retry)break; // brak sieci, przeciążenie, limit czasu blokady – zlecenie zostaje w kolejce i zostanie ponowione
+        if(batch.length>1){batch.forEach(q=>q.s=1);saveOB();continue} // błąd w paczce: wyślij po jednym, by dobre zlecenia się zapisały
+        dropped=true;if(!/Nie znaleziono zlecenia/.test(e.msg))toast('Nie zapisano zlecenia: '+e.msg,1); // błąd trwały: zlecenie już usunięte w arkuszu albo odrzucone
+      }
+      OB.splice(0,Math.max(batch.length,1));saveOB();
+    }
+  }finally{flushing=false}
+  pendUI();render();if(dropped)load();
+}
+
+const fd=d=>{let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);if(m)return m[3]+'/'+m[2]+'/'+m[1];m=/^\w{3} (\w{3}) (\d{2}) (\d{4})/.exec(d);if(m)return m[2]+'/'+String('JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1])/3+1).padStart(2,'0')+'/'+m[3];return d};
+const lbl=k=>{const[y,m]=k.split('-');return MN[m-1]+' '+y};
+const fz=v=>{const d=v.replace(/\D/g,'').slice(0,5);return d.length>2?d.slice(0,2)+'-'+d.slice(2):d};
+const show=i=>{const e=$('#'+i);e.classList.remove('hide');e.scrollIntoView({behavior:'smooth',block:'center'})};
+const hide=i=>$('#'+i).classList.add('hide');
+
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.style.background=bad?'#b91c1c':'#166534';e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3500)}
+async function api(b){
+  const u=cfg.url||API_URL;if(!u)throw{msg:'Ustaw adres Apps Script w ustawieniach (⚙).'};const my=++seq;
+  const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),b?30000:20000):0,sg=ac?{signal:ac.signal}:{}; // zawieszone połączenie przy słabym zasięgu nie może blokować aplikacji
+  let r,d;
+  try{r=await fetch(b?u:u+(u.includes('?')?'&':'?')+'pin='+encodeURIComponent(cfg.pin||'')+'&t='+Date.now(),b?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pin:cfg.pin||''}),...sg}:sg)}
+  catch(e){clearTimeout(tm);throw{msg:'Brak połączenia. Spróbuj ponownie.',net:1}}
+  try{d=await r.json()}catch(e){clearTimeout(tm);throw{msg:'Nieprawidłowa odpowiedź serwera.',net:1}}
+  clearTimeout(tm);
+  if(d.error)throw{msg:d.error,auth:d.auth,srv:1,retry:d.retry};if(b&&d.ok&&!d.orders)return d; /* krótka odpowiedź: stan bez zmian */if(d.rev!=null){if(d.rev<lastRev)return{}; /* spóźniona, starsza odpowiedź – nie cofaj ekranu */lastRev=d.rev}if(!b&&my!==seq)return; /* starsza odpowiedź GET nie nadpisuje nowszych danych */const ex={cn:d.cn,ap:d.ap};delete d.cn;delete d.ap;try{localStorage.setItem('S',JSON.stringify(d))}catch(e){}S=ovl(d);if(d.cfg&&d.cfg.prov!=null&&cfg.pp==null&&+d.cfg.prov!==+cfg.prov){cfg.prov=+d.cfg.prov;try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}} /* prowizja z arkusza „Ustawienia” */render();return ex;
+}
+async function act(b,msg){if(busy)return;if(OB.length&&['closeMonth','closeYear','setCosts','setYearCosts'].includes(b.a)){flush();toast('Najpierw muszą się wysłać zlecenia czekające na zasięg ('+OB.length+')',1);return}busy=true;try{await api(b);if(b.a=='closeMonth')empFreeze(b.y,b.m);cm();toast(msg)}catch(e){toast(e.msg,1)}busy=false}
+function modal(h){$('#modal>div').innerHTML=h;$('#modal').classList.remove('hide')}
+function cm(){$('#modal').classList.add('hide')}
+$('#modal').onclick=e=>{if(e.target.id=='modal')cm()};
+
+function tab(n){$('#add').classList.toggle('hide',n!=1);$('#hist').classList.toggle('hide',n!=2);$('#tmr').classList.toggle('hide',n!=3);$('#n1').classList.toggle('on',n==1);$('#n2').classList.toggle('on',n==2);$('#n3').classList.toggle('on',n==3);if(n==3)tmrRender();if(n==2)calRender();scrollTo(0,0)}
+
+/* ---------- DODAWANIE ---------- */
+function newA(){A={id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2),svc:'',st:'',z:''}}
+const DEF_ZIP='30-001'; // brak kodu = Kraków, strefa A (bez dopłaty)
+function aempFill(){ // lista aktywnych pracowników terenowych; przebudowywana tylko gdy się zmieniła
+  const w=$('#aew'),sel=$('#aemp');if(!w)return;const L=E.list.filter(x=>!x.del&&x.active!==false&&x.type!='R'),sig=L.map(x=>x.id+x.name).join('|');
+  w.classList.toggle('hide',!L.length);if(sel.dataset.sig===sig)return;const v=sel.value;sel.dataset.sig=sig;
+  sel.innerHTML='<option value="">Ja (bez pracownika)</option>'+L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${x.type=='A'?'Kraków':'poza Krakowem'}</option>`).join('');
+  sel.value=L.some(x=>x.id==v)?v:'';
+}
+function chk(){aempFill();const raw=$('#zip').value.trim(),empty=raw==='',v=/^\d{2}-\d{3}$/.test(raw),e=$('#djinfo');A.z=empty?DEF_ZIP:raw;e.classList.toggle('hide',!(v||empty));e.textContent=empty?'Brak kodu: Kraków, strefa A, bez dopłaty':(v?djTxt(raw):'');$('#addbtn').disabled=!(v||empty)}
+function resetForm(){newA();document.querySelectorAll('#add .sel').forEach(b=>b.classList.remove('sel'));['s2','s3','s4'].forEach(hide);$('#notes').value='';$('#zip').value='';$('#aemp').value='';chk();scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-svc],[data-st]');if(!b)return;
+  const k=b.dataset.svc?'svc':'st';A[k]=b.dataset[k];
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));
+  if(k=='svc')show('s2');
+  else if(A.st=='Niezakończone'){hide('s4');show('s3')}else{hide('s3');show('s4')}
+});
+$('#nx').onclick=()=>show('s4');
+$('#zip').addEventListener('input',e=>{e.target.value=fz(e.target.value);chk()});
+let pasting=false;
+async function pasteZip(){ // wklej kod z schowka po dotknięciu pola (tylko gdy pole puste)
+  const z=$('#zip');if(pasting||z.value)return;pasting=true;
+  try{const m=(await navigator.clipboard.readText()).match(/\d{2}-?\d{3}/);if(m&&!z.value){z.value=fz(m[0]);chk()}}catch(x){}
+  pasting=false;
+}
+$('#zip').addEventListener('click',pasteZip); // iOS uznaje dopiero 'click' za gest użytkownika
+$('#zip').addEventListener('paste',e=>{ // ręczne wklejenie: wyciągnij kod z wklejonego tekstu
+  const m=((e.clipboardData||window.clipboardData).getData('text')||'').match(/\d{2}-?\d{3}/);
+  if(m){e.preventDefault();e.target.value=fz(m[0]);chk()}
+});
+$('#addbtn').onclick=()=>{
+  chk();if(!/^\d{2}-\d{3}$/.test(A.z))return toast('Wpisz poprawny kod pocztowy (XX-XXX) lub zostaw puste',1);
+  const n=new Date(),d=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate()),t=p2(n.getHours())+':'+p2(n.getMinutes())+':'+p2(n.getSeconds()); // data i godzina z telefonu – zostają prawdziwe także przy zapisie offline
+  enq({a:'add',vat:VAT(),o:{id:A.id,svc:A.svc,st:A.st,n:A.st=='Niezakończone'?$('#notes').value.trim():'',z:A.z,dj:dj(A.z)?.p||0,d,t}});
+  const eid=$('#aemp').value,em=eid&&eById(eid);if(em){E.asg[A.id]={e:eid,r:em.rate,pay:null,at:dayOf(Date.now())};saveE()} // przypisanie pracownika do nowego zlecenia
+  toast(navigator.onLine===false?'Zapisano w telefonie – wyśle się po złapaniu zasięgu':closed(now.getFullYear(),now.getMonth()+1)?'Dodano do zamkniętego miesiąca – zobaczysz je w ARCHIWUM':'Zlecenie zostało dodane!');
+  resetForm();
+};
+
+/* ---------- HISTORIA ---------- */
+function sum(a){const s={n:a.length,mn:0,wn:0,mv:0,wv:0,dv:0};a.forEach(o=>{s.dv+=eff(o);o.svc=='Montaż'?(s.mn++,s.mv+=o.p):(s.wn++,s.wv+=o.p)});s.mv=r2(s.mv);s.wv=r2(s.wv);s.dv=r2(s.dv);s.t=r2(s.mv+s.wv+s.dv);s.b=r2(s.t*(1+VAT()/100));return s}
+const sumHtml=s=>`<div class="line"><span>Zlecenia</span><b class="k">${s.n}</b></div>
+<div class="line"><span>Montaże (${s.mn})</span><b>${fmt(s.mv)}</b></div>
+<div class="line"><span>Wymiarowania (${s.wn})</span><b>${fmt(s.wv)}</b></div>
+<div class="line"><span>Dojazdy</span><b>${fmt(s.dv)}</b></div>
+<div class="line"><span>Zarobki (usługi + dojazd)</span><b>${fmt(s.t)}</b></div>
+<div class="line"><span>Zarobki + VAT ${VAT()}%</span><b>${fmt(s.b)}</b></div>`;
+
+const openKeys=()=>[...new Set(S.orders.filter(o=>!closed(o.y,o.m)).map(key))].sort((a,b)=>{const[y1,m1]=a.split('-'),[y2,m2]=b.split('-');return y1-y2||m1-m2});
+const curKey=()=>F.m||openKeys()[0]||NK;
+function render(){document.querySelectorAll('[data-pr]').forEach(e=>e.textContent=fmt(price(e.dataset.pr)));
+  const sel=S.orders.filter(o=>F.m?key(o)==F.m:!closed(o.y,o.m)),s=sum(sel);
+  const row=(n,c,u,v)=>`<div class="line"><span><b>${n}</b><br><span class="mut">${c} ${pl(c)}${u?' · '+fmt(u):''}</span></span><b>${fmt(v)}</b></div>`;
+  $('#stats').innerHTML=`${F.m?'<button class="btn n" data-back="1">← Wróć do bieżącej historii</button>':''}<div class="card"><h2>Dane do faktury${F.m?' · archiwum '+lbl(F.m):''}</h2>
+   <div class="mut">Zarobek (bez prowizji i paliwa)</div><div class="big">${fmt(s.t)}</div><div class="mut">Z VAT ${VAT()}%: <b class="gr">${fmt(s.b)}</b></div><div class="cnt">${s.n} ${pl(s.n).toUpperCase()}</div></div>
+   <div class="card"><h2>Statystyki usług</h2>${row('MONTAŻ',s.mn,s.mn?r2(s.mv/s.mn):price('Montaż'),s.mv)}${row('WYMIAROWANIE',s.wn,s.wn?r2(s.wv/s.wn):price('Wymiarowanie'),s.wv)}${row('ŁĄCZNIE (usługi + dojazd)',s.n,0,s.t)}</div>
+   <div class="card"><h2>Dojazdy</h2>${[['B1'],['B2'],['B3'],['B4'],['B5']].map(([k])=>{const L2=sel.filter(o=>ZM[o.z]==k),c=L2.length;return c?`<div class="line"><span>${k} · ${c} ${pl(c)}</span><b>${fmt(r2(L2.reduce((a,o)=>a+eff(o),0)))}</b></div>`:''}).join('')}<div class="line"><span><b>Dojazdy łącznie</b></span><b>${fmt(s.dv)}</b></div></div>`;
+  if(F.m){const[ay_,am_]=F.m.split('-').map(Number),ax=S.months.find(z=>z.y==ay_&&z.m==am_);if(ax)$('#stats').insertAdjacentHTML('beforeend',realCard(ax,'m:'+F.m))}
+  $('#stats').insertAdjacentHTML('beforeend',empStats(sel,curKey()));
+    const L=sel.filter(o=>(!F.nz||o.st=='Niezakończone')).sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
+  $('#list').innerHTML=L.length?L.map(o=>`<div class="card ord"><div class="h"><span class="mut">${fd(o.d)}${closed(o.y,o.m)?' 🔒':''}${pend(o.id)?' ⏳':''}</span><span class="badge ${o.st=='Zakończone'?'ok':'no'}">${o.st.toUpperCase()}</span></div>
+   <div class="h"><b>${esc(o.svc)}</b><span class="p">${fmt(r2(o.p+eff(o)))}</span></div><div class="mut">Kod: ${esc(o.z)}</div><div class="mut"><b>${djTxt(o.z)}</b></div>${o.n?`<div class="note">${esc(o.n)}</div>`:''}
+   <button class="e" data-edit="${esc(o.id)}">EDYTUJ</button><button class="e d" data-del="${esc(o.id)}">USUŃ</button></div>`).join(''):'<div class="card mut">Brak zleceń.</div>';
+  const am=[...S.months].sort((a,b)=>b.y-a.y||b.m-a.m),ay=[...S.years].sort((a,b)=>b.y-a.y);
+  $('#arch').innerHTML=(am.length||ay.length)?`<div class="card arch"><h2>Archiwum</h2>${am.map(x=>`<button data-am="${x.y}-${x.m}">${MN[x.m-1]} ${x.y}</button>`).join('')}
+   ${ay.length?'<h2 style="margin-top:10px">Archiwum roczne</h2>'+ay.map(x=>`<button data-ay="${x.y}">ROK ${x.y}</button>`).join(''):''}</div>`:'';
+  const fb=$('#fnz');fb.classList.toggle('o',F.nz);fb.classList.toggle('n',!F.nz);
+  const[ky,km]=curKey().split('-').map(Number),isC=closed(ky,km);
+  $('#cmb').disabled=isC;$('#cmb').innerHTML=isC?`${MN[km-1].toUpperCase()} ${ky} ZAMKNIĘTY`:`ZAKOŃCZ MIESIĄC<small>${MN[km-1]} ${ky}</small>`;
+  $('#cyb').classList.toggle('hide',!(now.getMonth()==11&&!S.years.some(y=>y.y==now.getFullYear())));
+  tmrRender();
+}
+$('#fnz').onclick=()=>{F.nz=!F.nz;render()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-edit],[data-del],[data-am],[data-ay],[data-back],[data-costs]');if(!b)return;
+  if(b.dataset.costs)editCosts(b.dataset.costs);
+  else if(b.dataset.edit)edit(b.dataset.edit);
+  else if(b.dataset.del)del(b.dataset.del);
+  else if(b.dataset.back){F.m='';render();scrollTo(0,0)}
+  else if(b.dataset.am){F.m=b.dataset.am;render();scrollTo(0,0)}
+  else yearModal(+b.dataset.ay,false);
+});
+
+/* ---------- EDYCJA ---------- */
+function edit(id){
+  const o=S.orders.find(x=>x.id==id);if(!o)return;
+  modal(`<h3>Edytuj zlecenie</h3><label>Usługa</label><select id="et"><option>Montaż<option>Wymiarowanie</select>
+  <label>Status</label><select id="es"><option>Zakończone<option>Niezakończone</select>
+  <div id="ew"><label>Uwagi</label><textarea id="en"></textarea></div>
+  <label>Kod pocztowy</label><input id="ez" inputmode="numeric">
+  ${E.list.some(x=>!x.del&&x.type!='R')?`<label>Pracownik</label><select id="eaw"><option value="">— brak —</option>${E.list.filter(x=>x.type!='R'&&((!x.del&&x.active!==false)||(E.asg[o.id]||{}).e==x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><label>Wynagrodzenie za to zlecenie (zł) – puste = stawka pracownika</label><input id="epw" inputmode="decimal">`:''}
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="sv">Zapisz</button></div>
+  <button class="btn dl" id="dl">Usuń zlecenie</button>`);
+  $('#et').value=o.svc;$('#es').value=o.st;$('#en').value=o.n;$('#ez').value=o.z;
+  if($('#eaw')){const a0=E.asg[o.id];if(a0){$('#eaw').value=a0.e;$('#epw').value=a0.pay!=null?String(a0.pay).replace('.',','):''}}
+  const t=()=>$('#ew').classList.toggle('hide',$('#es').value!='Niezakończone');t();
+  $('#es').onchange=t;$('#ez').oninput=e=>e.target.value=fz(e.target.value);
+  $('#dl').onclick=()=>del(o.id);
+  $('#sv').onclick=()=>{
+    const z=$('#ez').value;if(!/^\d{2}-\d{3}$/.test(z))return toast('Wpisz poprawny kod pocztowy (XX-XXX)',1);
+    if(closed(o.y,o.m)&&!confirm('Ten miesiąc jest zamknięty. Czy na pewno zapisać zmiany?'))return;
+    if($('#eaw')){const eid=$('#eaw').value,pv=$('#epw').value.trim(),pn=pv===''?null:num(pv);if(pv!==''&&(isNaN(pn)||pn<0))return toast('Nieprawidłowe wynagrodzenie',1);
+      const a0=E.asg[o.id];if(!eid)delete E.asg[o.id];else{const em=eById(eid);E.asg[o.id]={e:eid,r:a0&&a0.e==eid?a0.r:em.rate,pay:pn,at:a0&&a0.e==eid?a0.at:dayOf(Date.now())}}saveE()}
+    enq({a:'edit',vat:VAT(),o:{id:o.id,svc:$('#et').value,st:$('#es').value,n:$('#en').value.trim(),z,dj:dj(z)?.p||0}});cm();toast('Zapisano zmiany');
+  };
+}
+
+function del(id){
+  const o=S.orders.find(x=>x.id==id);if(!o)return;
+  modal(`<h3>Usunąć zlecenie?</h3><div class="line"><span>${esc(o.svc)} · ${fd(o.d)}</span><b class="k">${esc(o.z)}</b></div>
+  <p style="margin:14px 0" class="mut">Zlecenie zostanie usunięte z historii i z Arkusza Google. Tej operacji nie można cofnąć.</p>
+  ${closed(o.y,o.m)?'<div class="warn">Ten miesiąc jest zamknięty – podsumowanie w archiwum zostanie przeliczone.</div>':''}
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn dl" id="dlok" style="margin:0 0 10px">Usuń</button></div>`);
+  $('#dlok').onclick=()=>{enq({a:'del',id,vat:VAT()});cm();toast('Zlecenie zostało usunięte')};
+}
+
+/* ---------- ZAMYKANIE ---------- */
+const monthHours=(y,m)=>r2(TH.filter(x=>{const d=new Date(x.start);return d.getFullYear()==y&&d.getMonth()+1==m}).reduce((a,x)=>a+dur(x),0)/3600000);
+const monthFuel=(y,m)=>r2(TH.filter(x=>{const d=new Date(x.start);return d.getFullYear()==y&&d.getMonth()+1==m}).reduce((a,x)=>a+(x.f?x.f.fc:0),0));
+const monthKm=(y,m)=>r2(TH.filter(x=>{const d=new Date(x.start);return d.getFullYear()==y&&d.getMonth()+1==m}).reduce((a,x)=>a+(x.f?+x.f.km||0:0),0)); // przejechane km w miesiącu (z sesji pracy)
+const monthFuelGross=(y,m)=>r2(TH.filter(x=>{const d=new Date(x.start);return d.getFullYear()==y&&d.getMonth()+1==m}).reduce((a,x)=>a+(x.f?x.f.l*x.f.pr:0),0)); // pełny koszt z dystrybutora – VAT od księgowej już zawiera odliczenie VAT od paliwa
+const cNum=v=>v===''||v==null?0:+v;
+// Okno „realny zysk": VAT, podatek i ZUS od księgowej (+ paliwo z timera) → zysk netto i zysk netto na godzinę
+function costModal(o){
+  const rd=id=>{const r=$(id).value.trim().replace(',','.');return r===''?'':(/^\d+(\.\d+)?$/.test(r)&&+r<=1e7?r2(+r):NaN)};
+  const inp=(id,l,v)=>`<label>${l}</label><input id="${id}" inputmode="decimal" placeholder="0,00" value="${v===''||v==null?'':String(v).replace('.',',')}">`;
+  modal(`<h3>${o.title}</h3>${o.top||''}<hr style="margin:12px 0;border:0;border-top:2px solid var(--b)"><h2 style="color:var(--gold);margin:0 0 4px;font-size:15px">REALNY ZYSK</h2><p class="mut" style="margin:0 0 4px">Timer i zestawienie wyżej liczą VAT 23% – to tylko przybliżenie. Wpisz <b>rzeczywiste kwoty od księgowej</b>, a zobaczysz realny zysk. Możesz je też uzupełnić później w archiwum.</p>
+  ${inp('k1','VAT do zapłaty wg księgowej (zł)',o.c.vat)}${inp('k2','Podatek dochodowy (zł)',o.c.tax)}${inp('k3','ZUS (zł)',o.c.zus)}${inp('k5','Prowizja firmy – kwota z faktury (zł)',o.c.prov)}${o.hint?`<div class="mut" style="margin:-4px 0 6px">${o.hint}</div>`:''}${inp('k4','Paliwo (zł) – pełny koszt z dystrybutora, z timera',o.c.fuel)}
+  <div id="kres" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:12px"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="ok">${o.ok}</button></div>`);
+  const get=()=>({vat:rd('#k1'),tax:rd('#k2'),zus:rd('#k3'),fuel:rd('#k4'),prov:rd('#k5')}),bad=c=>Object.values(c).some(x=>x!==''&&isNaN(x));
+  const calc=()=>{const c=get(),any=c.vat!==''||c.tax!==''||c.zus!=='',net=r2(o.br-cNum(c.vat)-cNum(c.tax)-cNum(c.zus)-cNum(c.fuel)-cNum(c.prov)-(+o.emp||0));
+    $('#kres').innerHTML=bad(c)?'<div class="warn">Wpisz kwotę cyframi, np. 1234,56</div>':`<div class="line"><span>Zarobki brutto (z VAT)</span><b>${fmt(o.br)}</b></div>${o.h>0?`<div class="line"><span>Czas pracy (timer)</span><b>${hms(o.h*3600000)}</b></div>`:''}<div class="line"><span><b>Zysk netto</b></span><b class="gr">${any?fmt(net):'—'}</b></div><div class="line"><span><b>Zysk netto / godz.</b></span><b class="gr">${any&&o.h>0?fmt(r2(net/o.h)):'—'}</b></div>${any?'':'<div class="mut" style="margin-top:6px">Zysk netto policzy się po wpisaniu VAT, podatku i ZUS.</div>'}`};
+  ['#k1','#k2','#k3','#k4','#k5'].forEach(i=>$(i).oninput=calc);calc();
+  $('#ok').onclick=()=>{const c=get();if(bad(c))return toast('Nieprawidłowa kwota',1);const b=$('#ok');b.disabled=true;b.textContent='Zapisywanie…';Promise.resolve(o.onOk(c)).then(()=>{if(!$('#modal').classList.contains('hide')){b.disabled=false;b.textContent=o.ok}})};
+}
+$('#cmb').onclick=()=>{
+  const[y,m]=curKey().split('-').map(Number),s=sum(S.orders.filter(o=>o.y==y&&o.m==m)),wh=monthHours(y,m),mf=monthFuelGross(y,m);
+  const E0=empCostClose(y,m);
+  costModal({title:`${MN[m-1]} ${y}`,emp:E0,top:sumHtml(s)+(E0!==''?`<div class="line" style="margin-top:8px"><span>Koszty pracowników (wynagrodzenia + paliwo)</span><b style="color:#fca5a5">−${fmt(E0)}</b></div>`:'')+(wh>0?'':'<div class="warn" style="margin-top:10px">Brak zapisanego czasu pracy w tym miesiącu – zysk na godzinę nie zostanie policzony.</div>'),br:s.b,h:wh,c:{vat:'',tax:'',zus:'',fuel:mf||'',prov:''},hint:'Orientacyjnie z zleceń ('+PROVT()+'%): '+fmt(r2(S.orders.filter(o=>o.y==y&&o.m==m).reduce((a,x)=>a+prov(x),0)))+' – wpisz kwotę z faktury',ok:'Tak, zakończ miesiąc',
+    onOk:c=>act({a:'closeMonth',y,m,wt:wh,km:monthKm(y,m)||undefined,vat:VAT(),c:{...c,emp:E0}},'Miesiąc został zakończony')});
+};
+const realCard=(x,id)=>{const any=x.cv!==''||x.ct!==''||x.cz!=='',m=v=>v===''||v==null?'—':'−'+fmt(v);
+  return `<div class="card"><h2>Realny zysk</h2><div class="line"><span>Zarobki brutto (z VAT)</span><b>${fmt(x.b)}</b></div><div class="line"><span>VAT</span><b>${m(x.cv)}</b></div><div class="line"><span>Podatek</span><b>${m(x.ct)}</b></div><div class="line"><span>ZUS</span><b>${m(x.cz)}</b></div><div class="line"><span>Prowizja</span><b>${m(x.cp)}</b></div><div class="line"><span>Paliwo</span><b>${m(x.cf)}</b></div><div class="line"><span>Km przejechane</span><b>${x.km===''||x.km==null?'—':(+x.km).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'}</b></div>
+  <div class="line"><span><b>Zysk netto</b></span><b class="gr">${any&&x.net!==''?fmt(x.net):'—'}</b></div><div class="line"><span>Czas pracy</span><b>${x.h>0?hms(x.h*3600000):'—'}</b></div><div class="line"><span><b>Zysk netto / godz.</b></span><b class="gr">${any&&x.nph!==''?fmt(x.nph):'—'}</b></div>
+  <button class="btn n" data-costs="${id}" style="margin-top:10px">${any?'EDYTUJ KOSZTY':'WPISZ VAT, PODATEK, ZUS'}</button></div>`};
+function editCosts(id){
+  const[t,k]=id.split(':');
+  if(t=='m'){const[y,m]=k.split('-').map(Number),x=S.months.find(z=>z.y==y&&z.m==m);if(!x)return;
+    costModal({title:`${MN[m-1]} ${y} – koszty`,emp:+x.ce||0,top:'',br:x.b,h:+x.h||0,c:{vat:x.cv,tax:x.ct,zus:x.cz,prov:x.cp,fuel:x.cf!==''?x.cf:(monthFuelGross(y,m)||'')},ok:'Zapisz',onOk:c=>act({a:'setCosts',y,m,c,km:monthKm(y,m)||undefined},'Zapisano koszty miesiąca')})}
+  else{const y=+k,x=S.years.find(z=>z.y==y);if(!x)return;
+    costModal({title:`Rok ${y} – koszty`,emp:+x.ce||0,top:'',br:x.b,h:+x.h||0,c:{vat:x.cv,tax:x.ct,zus:x.cz,prov:x.cp,fuel:x.cf},ok:'Zapisz',onOk:c=>act({a:'setYearCosts',y,c},'Zapisano koszty roku')})}
+}
+function yearModal(y,canClose){
+  const ys=S.orders.filter(o=>o.y==y),s=sum(ys),mr=S.months.filter(x=>x.y==y);
+  const miss=[...new Set(ys.map(o=>o.m))].filter(m=>!closed(y,m)).sort((a,b)=>a-b);
+  const rows=MN.map((n,i)=>`<div class="line"><span>${n}</span><b class="k">${ys.filter(o=>o.m==i+1).length}</b></div>`).join('');
+  const top=`${rows}<hr style="margin:10px 0;border:0;border-top:2px solid var(--b)">${sumHtml(s)}`;
+  if(canClose&&!miss.length){ // sumy z zamkniętych miesięcy – można poprawić (np. po rocznym rozliczeniu)
+    const sc=k=>mr.some(x=>x[k]!=='')?r2(mr.reduce((a,x)=>a+cNum(x[k]),0)):'';
+    return costModal({title:`Podsumowanie roku ${y}`,emp:r2(mr.reduce((a,x)=>a+(+x.ce||0),0)),top,br:s.b,h:r2(mr.reduce((a,x)=>a+(+x.h||0),0)),c:{vat:sc('cv'),tax:sc('ct'),zus:sc('cz'),prov:sc('cp'),fuel:sc('cf')},ok:'Tak, zakończ rok',onOk:c=>act({a:'closeYear',y,vat:VAT(),c},'Rok został zakończony')})}
+  const ent=S.years.find(x=>x.y==y);
+  modal(`<h3>Podsumowanie roku ${y}</h3>${top}
+  ${canClose?`<div class="warn">Najpierw zamknij: ${miss.map(m=>MN[m-1]).join(', ')}</div><button class="btn n" onclick="cm()">Zamknij</button>`:(ent?realCard(ent,'y:'+y):'')+'<button class="btn n" style="margin-top:12px" onclick="cm()">Zamknij</button>'}`);
+}
+$('#cyb').onclick=()=>yearModal(now.getFullYear(),true);
+
+/* ---------- TIMER ---------- */
+// T = trwający pomiar {start}; TH = zapisane sesje pracy [{id,start,end}]
+let T=null,TH=[];
+try{T=JSON.parse(localStorage.getItem('tmr')||'null');TH=JSON.parse(localStorage.getItem('tmrh')||'[]')}catch(e){}
+if(!T||T.end||!T.start)T=null;if(!Array.isArray(TH))TH=[];
+const saveT=()=>{abMark();try{T?localStorage.setItem('tmr',JSON.stringify(T)):localStorage.removeItem('tmr');localStorage.setItem('tmrh',JSON.stringify(TH))}catch(e){}syncFK()};
+const hms=ms=>{const t=Math.floor(ms/1000);return[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const p2=n=>String(n).padStart(2,'0');
+const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const tOpen=x=>{const d=new Date(x.start);return!closed(d.getFullYear(),d.getMonth()+1)}; // sesje z zamkniętych miesięcy nie wchodzą do sumy
+const dur=x=>x.end-x.start-(x.pause||0); // czas sesji bez przerw
+const tcur=()=>T?Date.now()-T.start-(T.paused||0)-(T.pAt?Date.now()-T.pAt:0):0; // czas trwającej sesji bez przerw
+const dayKey=d=>{let m=/^(\d{4}-\d{2}-\d{2})/.exec(d);if(m)return m[1];m=/^\w{3} (\w{3}) (\d{2}) (\d{4})/.exec(d);if(m)return m[3]+'-'+p2('JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1])/3+1)+'-'+m[2];return''};
+let DET=true,DET2=true; // czy „Szczegóły zarobku” są rozwinięte (zostaje przy odświeżaniu co sekundę)
+function dayRow(L,On,dh){ // historia dnia: przerwa, koszt paliwa, czysty zysk, stawka / h
+  const fc=r2(L.reduce((a,x)=>a+(x.f?x.f.fc:0),0)),br=Math.round(L.reduce((a,x)=>a+(x.pause||0),0)/60000),cz=r2(On-fc),
+    c=(l,v,st)=>`<div><div class="mut" style="font-size:12px">${l}</div><b style="${st||''}">${v}</b></div>`;
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:6px 0 10px">${c('Przerwa',br+' min','color:var(--t)')+c('Koszt paliwa',fc>0?'−'+fmt(fc):fmt(0),'color:#fca5a5')+c('Czysty zysk',fmt(cz),'color:var(--gr);font-size:18px')+c('Stawka / h',dh>0?fmt(r2(cz/dh)):'—','color:var(--gr);font-size:18px')}</div>`}
+function tmrRender(){calRender();
+  const run=!!T,open=TH.filter(tOpen),past=open.reduce((a,x)=>a+dur(x),0),cur=tcur(),ms=past+cur,h=ms/3600000;
+  $('#tstart').classList.toggle('hide',run);$('#tstop').classList.toggle('hide',!run);$('#tpause').classList.toggle('hide',!run);
+  const pz=run&&!!T.pAt,pb=$('#tpause');pb.textContent=pz?'WZNÓW':'PAUZA';pb.className='btn '+(pz?'ok2':'n');
+  const nw=new Date(),td=dayOf(Date.now()),inM=t=>{const d=new Date(t);return d.getFullYear()==nw.getFullYear()&&d.getMonth()==nw.getMonth()},tdS=open.filter(x=>dayOf(x.start)==td),today=run&&dayOf(T.start)==td;
+  const msM=open.filter(x=>inM(x.start)).reduce((a,x)=>a+dur(x),0)+(run&&inM(T.start)?cur:0),msD=tdS.reduce((a,x)=>a+dur(x),0)+(today?cur:0),brD=tdS.reduce((a,x)=>a+(x.pause||0),0)+(today?(T.paused||0)+(T.pAt?Date.now()-T.pAt:0):0);
+  $('#clk').textContent=hms(msM);$('#clkd').textContent=hms(msD);$('#tbr').textContent='Przerwy dzisiaj: '+Math.round(brD/60000)+' min';
+  $('#tinfo').textContent=run?(pz?'⏸ PAUZA · czas nie jest liczony · sesja '+hms(cur):'Pomiar trwa · bieżąca sesja '+hms(cur)):'Naciśnij START, gdy zaczynasz pracę';
+  const o=S.orders.filter(x=>!closed(x.y,x.m)),n=r2(o.reduce((a,x)=>a+x.p+eff(x),0)),v=r2(n*VAT()/100),b=r2(n+v),ft=r2(open.reduce((a,x)=>a+(x.f?x.f.fc:0),0)),pr=r2(o.reduce((a,x)=>a+prov(x),0));
+  const er=empOpenRows(),ecost=r2(er.reduce((a,r)=>a+r.c.pay+r.c.fuel,0)),asgN=o.filter(x=>E.asg[x.id]).length,netto=r2(b-v-pr),czysty=r2(netto-ft-ecost),ln=(l,x,st)=>`<div class="line" style="font-size:18px;padding:10px 0"><span>${l}</span><b${st?` style="${st}"`:''}>${x}</b></div>`;
+  $('#tres').innerHTML=`<div class="card"><h2>Moja stawka i zarobek</h2>
+   <div class="mut" style="text-align:center">Na czysto</div>
+   <div class="big" style="text-align:center">${h>0?fmt(r2(czysty/h)):'—'}<span style="font-size:16px;font-weight:400;color:var(--m)"> / godzinę</span></div>
+   <div class="line" style="margin-top:10px;font-size:18px"><span>Łączny zarobek na czysto</span><b style="font-size:22px">${fmt(czysty)}</b></div>
+   <div class="mut" style="padding-top:6px">${o.length} zleceń${asgN?' (w tym '+asgN+' wykonali pracownicy)':''}${h>0?'':' · włącz timer, aby zobaczyć stawkę na godzinę'}</div></div>
+   <div class="card"><details class="dt" ${DET?'open':''} ontoggle="DET=this.open"><summary>Szczegóły zarobku</summary>
+    ${ln('Zarobek brutto',fmt(b),'color:var(--t)')}${ln('VAT '+VAT()+'%','−'+fmt(v),'color:#fca5a5')}${ln('Prowizja','−'+fmt(pr),'color:#fca5a5')}${ln('<b>Zarobek netto</b>',fmt(netto),'font-size:20px')}</details></div>
+   <div class="card" style="border:2px solid var(--o);margin-top:20px"><details class="dt dto" ${DET2?'open':''} ontoggle="DET2=this.open"><summary>Paliwo / koszty</summary>
+    ${ln('Zarobek netto',fmt(netto),'color:var(--t)')}${ln('Minus koszty paliwa','−'+fmt(ft),'color:#fca5a5')}${ecost?ln('Minus pracownicy (wynagrodzenia + paliwo)','−'+fmt(ecost),'color:#fca5a5'):''}${ln('Przejechane km w tym miesiącu',monthKm(nw.getFullYear(),nw.getMonth()+1).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km','color:var(--t)')}
+    <div style="text-align:center;margin-top:10px;padding:12px;border-radius:12px;background:#0f1f14"><div class="mut" style="letter-spacing:.1em">CZYSTY ZYSK</div><div class="big">${fmt(czysty)}</div></div>
+    ${ln('Średnia stawka na godzinę',h>0?fmt(r2(czysty/h)):'—','')}</details></div>${empTimerCard(er)}`;
+  const days={};open.forEach(x=>(days[dayOf(x.start)]=days[dayOf(x.start)]||[]).push(x));
+  const dk=Object.keys(days).sort().reverse();
+  $('#thist').innerHTML=`<div class="card"><h2>Historia czasu pracy</h2><button class="btn n" data-tadd="1" style="padding:12px;font-size:15px">+ DODAJ SESJĘ RĘCZNIE</button>${dk.length?dk.map(d=>{
+    const L=days[d].sort((a,b)=>b.start-a.start),tot=L.reduce((a,x)=>a+dur(x),0),dh=tot/3600000;
+    const On=r2(o.filter(x=>dayKey(x.d)==d).reduce((a,x)=>a+x.p-prov(x)+eff(x)-empPay(x),0)),Db=r2(On*(1+VAT()/100)),dph=x=>dh>0?fmt(r2(x/dh)):'—';
+    return `<div class="line" style="border:0;padding-bottom:2px"><b class="k">${fd(d)}</b><b>${hms(tot)}</b></div>`+dayRow(L,On,dh)+
+      L.map(x=>`<div class="line" style="align-items:center"><span class="mut" style="min-width:0">${hm(x.start)}–${hm(x.end)} · ${hms(dur(x))}${x.pause?'<br>przerwa '+Math.round(x.pause/60000)+' min':''}</span><span style="white-space:nowrap;flex-shrink:0"><button class="e" data-tedit="${esc(x.id)}" style="border:1px solid var(--gold);background:none;color:var(--gold);border-radius:8px;padding:4px 10px;cursor:pointer;margin-right:6px">EDYTUJ</button><button class="e" data-tdel="${esc(x.id)}" style="border:1px solid #ef4444;background:none;color:#ef4444;border-radius:8px;padding:4px 10px;cursor:pointer">USUŃ</button></span></div>`).join('')}).join(''):'<div class="mut" style="margin-top:6px">Brak zapisanych sesji.</div>'}</div>`;
+}
+$('#tstart').onclick=()=>{if(T)return;if(V.list.length)return startModal();T={start:Date.now(),paused:0,pAt:null};saveT();tmrRender()}; // bez pojazdów – działa jak dotąd
+$('#tpause').onclick=()=>{if(!T)return;if(T.pAt){T.paused=(T.paused||0)+Date.now()-T.pAt;T.pAt=null}else T.pAt=Date.now();saveT();tmrRender()};
+$('#tstop').onclick=()=>{
+  if(!T)return;const cur=tcur(),ask=V.list.length>0||!!T.veh,d0=vById(T.veh)||vById(V.def)||V.list[0],ex=T.veh&&!vById(T.veh)?`<option value="${esc(T.veh)}">${esc(T.vn)}</option>`:'';
+  modal(`<h3>${ask?'Zakończenie pomiaru czasu pracy':'Zakończyć pomiar?'}</h3><div class="line"><span>Czas tej sesji</span><b class="k">${hms(cur)}</b></div>
+  ${ask?`<label style="margin-top:10px">Pojazd</label><select id="sv2">${V.list.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}${ex}<option value="">Bez pojazdu (bez kosztu paliwa)</option></select>
+  <label>Przejechane kilometry (suma)</label><input id="tk1" inputmode="decimal" placeholder="np. 85"><div id="tkp" class="note hide" style="margin:0 0 10px;font-weight:600"></div><p style="margin:0 0 12px" class="mut">Bez kilometrów sesja zapisze się bez kosztu paliwa.</p>`:`<p style="margin:14px 0" class="mut">Sesja zostanie zapisana w historii czasu pracy.<br>Aby liczyć koszt paliwa, dodaj pojazd: ⚙ → Koszt dojazdu.</p>`}
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn o" id="tok">Tak, zakończ</button></div>`);
+  const ctx=()=>{const id=$('#sv2').value,v=vById(id);return v?{id,vn:v.name,w:{cons:v.cons,price:v.price,ded:v.ded||0}}:(id&&id===T.veh?{id,vn:T.vn,w:{cons:T.cons,price:T.pr,ded:T.ded}}:{id:''})};
+  const kv=()=>{const r=$('#tk1').value.trim().replace(',','.');return r===''?null:(/^\d+(\.\d+)?$/.test(r)?parseFloat(r):NaN)};
+  const pv=()=>{const p=$('#tkp'),k=kv(),c=ctx();if(k==null||isNaN(k)||!c.id){p.classList.add('hide');return}const q=fuelCalc(k,c.w.cons,c.w.price,c.w.ded,V.fvat);p.classList.remove('hide');p.textContent=k+' km · '+q.l.toLocaleString('pl-PL')+' l · paliwo '+fmt(q.fc)};
+  if(ask){const s=$('#sv2');s.value=T.veh||(d0?d0.id:'');s.onchange=pv;$('#tk1').oninput=pv}
+  $('#tok').onclick=()=>{
+    if(!T)return; // ochrona przed podwójnym zapisem
+    const end=Date.now(),pause=(T.paused||0)+(T.pAt?end-T.pAt:0);let f=null;
+    if(ask){const k=kv();if(k!=null){
+      if(isNaN(k)||k>3000)return toast('Nieprawidłowa liczba kilometrów',1);const c=ctx();
+      if(!c.id)return toast('Wybierz pojazd albo zostaw kilometry puste',1);
+      f=Object.assign({veh:c.id,vn:c.vn,km0:null,km1:null,km:k,cons:c.w.cons,pr:c.w.price,ded:c.w.ded,fv:V.fvat},fuelCalc(k,c.w.cons,c.w.price,c.w.ded,V.fvat))}}
+    const id=String(T.start);if(!TH.some(x=>x.id==id))TH.push(Object.assign({id,start:T.start,end,pause},f?{f}:{}));
+    T=null;saveT();cm();tmrRender();toast(f?'Sesja zapisana · paliwo '+fmt(f.fc):'Sesja pracy zapisana');
+  };
+};
+const sesOn=x=>V.list.length>0||!!(x&&x.f);
+function sesFuel(x){ // pojazd + przejechane km w edycji / dodawaniu sesji
+  if(!sesOn(x))return'<p class="mut" style="margin:0 0 10px">Aby dodać kilometry i koszt paliwa, dodaj pojazd: ⚙ → Koszt dojazdu.</p>';
+  const cur=x&&x.f?x.f.veh:(vById(V.def)||V.list[0]||{}).id||'',ex=x&&x.f&&!vById(x.f.veh)?`<option value="${esc(x.f.veh)}">${esc(x.f.vn)}</option>`:'';
+  return `<label>Pojazd</label><select id="tsv">${V.list.map(v=>`<option value="${esc(v.id)}"${v.id==cur?' selected':''}>${esc(v.name)}</option>`).join('')}${ex.replace('<option','<option'+(x&&x.f&&!vById(x.f.veh)?' selected':''))}<option value=""${cur?'':' selected'}>Bez pojazdu</option></select>
+  <label>Przejechane kilometry (km)</label><input id="tsk" inputmode="decimal" placeholder="np. 85 – puste = bez kosztu paliwa" value="${x&&x.f?x.f.km:''}">`}
+function tmodal(x,def){ // dodawanie / edycja sesji
+  const st=x?new Date(x.start):new Date(),en=x?new Date(x.end):new Date(),dv=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),tv=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+  modal(`<h3>${x?'Edytuj sesję pracy':'Dodaj sesję pracy'}</h3>
+  <label>Dzień</label><input type="date" id="tsd" value="${def||dv(st)}">
+  <div class="row"><div><label>Początek</label><input type="time" id="tss" value="${x?tv(st):''}"></div><div><label>Koniec</label><input type="time" id="tse" value="${x?tv(en):''}"></div></div>
+  <label>Przerwy (minuty, opcjonalnie)</label><input id="tsp" inputmode="numeric" placeholder="0" value="${x&&x.pause?Math.round(x.pause/60000):''}">${sesFuel(x)}
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="tsok">Zapisz</button></div>`);
+  $('#tsok').onclick=()=>{
+    const d=$('#tsd').value,a=$('#tss').value,b=$('#tse').value;
+    if(!d||!a||!b)return toast('Uzupełnij dzień oraz godziny',1);
+    let s1=new Date(d+'T'+a).getTime();
+    if(!isNaN(s1)&&s1>Date.now()&&d==dayOf(Date.now())){const ps=new Date(s1);ps.setDate(ps.getDate()-1);s1=ps.getTime()} // dopisywane rano: start był wczoraj
+    let e1=isNaN(s1)?NaN:new Date(dayOf(s1)+'T'+b).getTime();
+    if(!isNaN(e1)&&e1<s1){const ne=new Date(e1);ne.setDate(ne.getDate()+1);e1=ne.getTime()} // praca po północy: koniec następnego dnia
+    if(isNaN(s1)||isNaN(e1)||e1<=s1)return toast('Koniec musi być później niż początek',1);
+    if(e1>Date.now())return toast('Sesja nie może być w przyszłości',1);
+    let nf;if(sesOn(x)){const kr=$('#tsk').value.trim().replace(',','.'),vid=$('#tsv').value;
+      if(kr==='')nf=null;else{const km=parseFloat(kr);if(!(km>=0&&km<=3000))return toast('Nieprawidłowa liczba kilometrów',1);if(!vid)return toast('Wybierz pojazd albo zostaw km puste',1);
+        const ov=x&&x.f&&x.f.veh===vid?x.f:null,v=vById(vid),w=ov?{cons:ov.cons,price:ov.pr,ded:ov.ded,fv:ov.fv}:v?{cons:v.cons,price:v.price,ded:v.ded||0,fv:V.fvat}:null;if(!w)return toast('Nie znaleziono pojazdu',1);
+        nf=Object.assign({veh:vid,vn:v?v.name:ov.vn,km0:ov?ov.km0:null,km1:ov&&ov.km0!=null&&Number.isInteger(km)?ov.km0+km:null,km,cons:w.cons,pr:w.price,ded:w.ded,fv:w.fv},fuelCalc(km,w.cons,w.price,w.ded,w.fv))}}
+    const pm=parseInt($('#tsp').value||'0',10);if(isNaN(pm)||pm<0)return toast('Nieprawidłowa długość przerwy',1);
+    const pause=pm*60000;if(pause>=e1-s1)return toast('Przerwa musi być krótsza niż sesja',1);
+    const dd=new Date(s1);if(closed(dd.getFullYear(),dd.getMonth()+1))return toast('Ten miesiąc jest zamknięty',1);
+    if(x){const t=TH.find(y=>y.id==x.id);if(t){t.start=s1;t.end=e1;t.pause=pause;if(nf!==undefined){if(nf)t.f=nf;else delete t.f}}}else TH.push(Object.assign({id:'m'+Date.now()+Math.random().toString(36).slice(2,6),start:s1,end:e1,pause},nf?{f:nf}:{}));
+    saveT();cm();tmrRender();toast(x?'Zapisano zmiany':'Sesja dodana');
+  };
+}
+$('#thist').addEventListener('click',e=>{
+  const ad=e.target.closest('[data-tadd]'),ed=e.target.closest('[data-tedit]'),b=e.target.closest('[data-tdel]');
+  if(ad)return tmodal();
+  if(ed){const x=TH.find(y=>y.id==ed.dataset.tedit);if(x)tmodal(x);return}
+  if(!b)return;const x=TH.find(y=>y.id==b.dataset.tdel);if(!x)return;
+  modal(`<h3>Usunąć sesję pracy?</h3><div class="line"><span>${fd(dayOf(x.start))} · ${hm(x.start)}–${hm(x.end)}</span><b class="k">${hms(dur(x))}</b></div>
+  <p style="margin:14px 0" class="mut">Czas pracy zostanie odjęty od sumy, a zarobek na godzinę przeliczony.</p>
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn dl" id="tdok" style="margin:0 0 10px">Usuń</button></div>`);
+  $('#tdok').onclick=()=>{TH=TH.filter(y=>y.id!=x.id);saveT();cm();tmrRender();toast('Sesja usunięta')};
+});
+function tmrClock(){ // co sekundę odświeżamy tylko zegary, nie całą zakładkę
+  const run=!!T,open=TH.filter(tOpen),cur=tcur(),nw=new Date(),td=dayOf(Date.now()),inM=t=>{const d=new Date(t);return d.getFullYear()==nw.getFullYear()&&d.getMonth()==nw.getMonth()},tdS=open.filter(x=>dayOf(x.start)==td),today=run&&dayOf(T.start)==td,pz=run&&!!T.pAt;
+  const msM=open.filter(x=>inM(x.start)).reduce((a,x)=>a+dur(x),0)+(run&&inM(T.start)?cur:0),msD=tdS.reduce((a,x)=>a+dur(x),0)+(today?cur:0),brD=tdS.reduce((a,x)=>a+(x.pause||0),0)+(today?(T.paused||0)+(T.pAt?Date.now()-T.pAt:0):0);
+  $('#clk').textContent=hms(msM);$('#clkd').textContent=hms(msD);$('#tbr').textContent='Przerwy dzisiaj: '+Math.round(brD/60000)+' min';
+  $('#tinfo').textContent=run?(pz?'⏸ PAUZA · czas nie jest liczony · sesja '+hms(cur):'Pomiar trwa · bieżąca sesja '+hms(cur)):'Naciśnij START, gdy zaczynasz pracę';
+}
+let tkN=0;setInterval(()=>{if(T&&!$('#tmr').classList.contains('hide')){if(++tkN%30==0)tmrRender();else tmrClock()}},1000); // pełne odświeżenie (stawka/h) co 30 s
+
+/* ---------- PALIWO I KM → ARKUSZ („Zlecenia”: dwie tabelki; stąd czyta je panel i archiwum miesięczne) ---------- */
+let FKS={};try{FKS=JSON.parse(localStorage.getItem('fks')||'{}')}catch(e){} // miesiące już wysłane: {'2026-12':{f,k,h}} (paliwo, km, godziny)
+const saveFKS=()=>{try{localStorage.setItem('fks',JSON.stringify(FKS))}catch(e){}};
+function fkItems(){ // miesiące otwarte z sesji + bieżący + wcześniej wysłane (żeby wyzerować po usunięciu sesji)
+  const keys=new Set([now.getFullYear()+'-'+(now.getMonth()+1)]);
+  TH.forEach(x=>{const d=new Date(x.start);keys.add(d.getFullYear()+'-'+(d.getMonth()+1))});Object.keys(FKS).forEach(k=>keys.add(k));
+  return[...keys].map(k=>{const[y,m]=k.split('-').map(Number);return{y,m,f:monthFuelGross(y,m),k:monthKm(y,m),h:monthHours(y,m)}}).filter(i=>!closed(i.y,i.m));
+}
+let fkT=0,fkBusy=false;
+function syncFK(){clearTimeout(fkT);fkT=setTimeout(fkRun,1500)}
+async function fkRun(){
+  if(fkBusy||authFail||!(cfg.url||API_URL))return;
+  const ch=fkItems().filter(i=>{const o=FKS[i.y+'-'+i.m]||{f:0,k:0,h:0};return o.f!==i.f||o.k!==i.k||(o.h||0)!==i.h});
+  if(!ch.length)return;
+  fkBusy=true;let ok=false;
+  try{await api({a:'setFuelKm',items:ch});ch.forEach(i=>FKS[i.y+'-'+i.m]={f:i.f,k:i.k,h:i.h});saveFKS();ok=true}catch(e){if(e.auth)authFail=true} // brak sieci → ponowi przy następnej zmianie / wczytaniu danych
+  fkBusy=false;if(ok)syncFK();
+}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();syncFK();if(Date.now()-lastLoad>60000)load()}});
+
+
+/* ---------- HISTORIA → MIESIĄC (kalendarz: wolne = zielone, pracowane = żółte) ---------- */
+let CAL={y:now.getFullYear(),m:now.getMonth()};
+function hsub(v){$('#hz').classList.toggle('hide',v!='z');$('#hm').classList.toggle('hide',v!='m');$('#hp').classList.toggle('hide',v!='p');$('#hs1').classList.toggle('on',v=='z');$('#hs2').classList.toggle('on',v=='m');$('#hs3').classList.toggle('on',v=='p');if(v=='m')calRender();if(v=='p')hpRender();scrollTo(0,0)}
+const fmin=m=>m>=60?Math.floor(m/60)+' h '+p2(m%60)+' min':m+' min';
+function dayInfo(k){
+  const L=TH.filter(x=>dayOf(x.start)==k).sort((a,b)=>a.start-b.start),run=!!T&&dayOf(T.start)==k,n=S.orders.filter(o=>dayKey(o.d)==k).length;
+  return{L,run,n,w:L.length>0||run||n>0};
+}
+function calRender(){
+  const e=$('#hm');if(!e||e.classList.contains('hide')||$('#hist').classList.contains('hide'))return;
+  const y=CAL.y,m=CAL.m,dim=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,td=dayOf(Date.now());
+  let cells=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(d=>`<div class="ch">${d}</div>`).join('')+'<div></div>'.repeat(off),wd=0,fr=0;
+  for(let d=1;d<=dim;d++){
+    const k=y+'-'+p2(m+1)+'-'+p2(d),i=dayInfo(k),fut=k>td;
+    let c='cx';if(!fut){if(i.w){c='cw';wd++}else{c='cf';fr++}}
+    cells+=`<button class="cd ${c}${k==td?' ct':''}" data-cd="${k}">${d}</button>`;
+  }
+  e.innerHTML=`<div class="card"><div class="calh"><button data-cm="-1">‹</button><b>${MN[m]} ${y}</b><button data-cm="1">›</button></div><div class="cal">${cells}</div>
+  <div class="leg"><span><i style="background:var(--gold)"></i>Pracowane (${wd})</span><span><i style="background:var(--gr)"></i>Wolne (${fr})</span></div></div>`;
+}
+function dayModal(k){
+  const i=dayInfo(k),WD=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],t=WD[new Date(k+'T12:00').getDay()];
+  if(k>dayOf(Date.now()))return;
+  if(!i.w)return modal(`<h3>${fd(k)} · ${t}</h3><div class="note" style="border-color:var(--gr);background:#0f1f14;color:#86efac">Dzień wolny</div><button class="btn n" style="margin-top:12px" onclick="cm()">Zamknij</button>`);
+  const br=Math.round((i.L.reduce((a,x)=>a+(x.pause||0),0)+(i.run?(T.paused||0)+(T.pAt?Date.now()-T.pAt:0):0))/60000),
+    ln=(l,v)=>`<div class="line"><span>${l}</span><b class="k">${v}</b></div>`,
+    ses=[...i.L.map(x=>hm(x.start)+' – '+hm(x.end)),...(i.run?[hm(T.start)+' – trwa']:[])],
+    lab=ses.length>1?'Praca (osobne sesje)':'Praca od – do';
+  modal(`<h3>${fd(k)} · ${t}</h3>${ses.length?ses.map((x,j)=>ln(ses.length>1?'Sesja '+(j+1):lab,x)).join('')+ln('Suma przerw',fmin(br))+ln('Suma godzin pracy',fmin(Math.round((i.L.reduce((a,x)=>a+dur(x),0)+(i.run?tcur():0))/60000))):'<div class="warn">Brak zapisanego czasu pracy w tym dniu.</div>'}${ln('Liczba zleceń',i.n)}
+  <button class="btn n" style="margin-top:12px" onclick="cm()">Zamknij</button>`);
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-cd],[data-cm]');if(!c)return;
+  if(c.dataset.cd)dayModal(c.dataset.cd);
+  else{const d=new Date(CAL.y,CAL.m+ +c.dataset.cm,1);CAL={y:d.getFullYear(),m:d.getMonth()};calRender()}
+});
+
+/* ---------- POJAZDY / KOSZT DOJAZDU ---------- */
+// V = {list:[{id,name,fuel,cons,price,ded,upd}], def, fvat} – zapis lokalny (działa offline); cenę paliwa ustawia się ręcznie
+let V={list:[],def:'',fvat:8,last:{}};try{V=Object.assign(V,JSON.parse(localStorage.getItem('veh')||'{}'))}catch(e){}
+if(!Array.isArray(V.list))V.list=[];if(!V.last)V.last={};V.list.forEach(v=>{if(!v.fuel)v.fuel='Pb95'});
+const FUELS={Pb95:'Pb95 (benzyna)',ON:'ON (diesel)',LPG:'LPG'};
+const saveV=()=>{abMark();try{localStorage.setItem('veh',JSON.stringify(V))}catch(e){}};
+const vById=id=>V.list.find(x=>x.id==id);
+const num=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.'));
+const rc=n=>Math.round(n*100+1e-6)/100;
+function fuelCalc(km,cons,price,ded,fv){const l=km*cons/100,g=l*price,vt=g*fv/(100+fv)*(ded||0)/100;return{l:Math.round(l*1000)/1000,fc:rc(g-vt)}} // koszt = paliwo brutto − odliczony VAT
+function dayFuel(L,On,dh){ // podsumowanie dnia: tylko to, co ważne
+  const F2=L.filter(x=>x.f),row=(l,v,s)=>`<div class="line" style="padding:3px 0;border:0"><span class="mut">${l}</span><b${s?` style="${s}"`:''}>${v}</b></div>`;
+  if(!F2.length)return row('Na rękę po prowizji',fmt(On),'')+row('Na godzinę',dh>0?fmt(r2(On/dh)):'—','');
+  const fc=r2(F2.reduce((a,x)=>a+x.f.fc,0)),km=F2.reduce((a,x)=>a+x.f.km,0),net=r2(On-fc);
+  return row('Koszt przejazdu · '+km+' km','−'+fmt(fc),'color:#fca5a5')+row('Na rękę po prowizji i paliwie',fmt(net),'')+row('Na godzinę',dh>0?fmt(r2(net/dh)):'—','font-size:18px')}
+function vehPanel(){
+  modal(`<h3>Koszt dojazdu</h3><div class="mut" style="margin-bottom:8px">Cenę paliwa wpisujesz ręcznie przy pojeździe (EDYTUJ) – wystarczy zmienić ją, gdy zmieni się na stacji.</div>
+  ${V.list.length?V.list.map(v=>`<div class="vl"><span><b>${esc(v.name)}</b>${V.def==v.id?' <span class="badge ok">DOMYŚLNY</span>':''}<br><span class="mut">${esc(FUELS[v.fuel]||'Pb95')} · ${v.cons} l/100 km · ${fmt(v.price)}/l · VAT ${v.ded||0}%<br>cena z dnia ${v.upd?fd(v.upd):'—'}${v.upd&&Date.now()-new Date(v.upd+'T12:00').getTime()>14*864e5?' ⚠ sprawdź cenę':''}</span></span><button class="sm" data-ve="${esc(v.id)}">EDYTUJ</button></div>`).join(''):'<div class="mut">Brak pojazdów. Pomiar czasu działa jak dotąd, bez kosztu paliwa.</div>'}
+  <button class="btn g" id="vadd" style="margin-top:12px">+ DODAJ POJAZD</button>
+  <label>VAT w cenie paliwa (%) – 8% w programie CPN, po jego zakończeniu 23%</label><input id="fv" inputmode="decimal" value="${V.fvat}">
+  <div class="row"><button class="btn n" id="vb">← Wróć</button><button class="btn n" onclick="cm()">Zamknij</button></div>`);
+  $('#vadd').onclick=()=>vehForm();$('#vb').onclick=settings;
+  document.querySelectorAll('[data-ve]').forEach(b=>b.onclick=()=>vehForm(vById(b.dataset.ve)));
+  $('#fv').onchange=()=>{const x=num($('#fv').value);if(isNaN(x)||x<0||x>30){toast('Nieprawidłowy VAT',1);$('#fv').value=V.fvat;return}V.fvat=x;saveV();toast('Zapisano VAT paliwa')};
+}
+function vehForm(v){
+  const n=!v;v=v||{id:'v'+Date.now().toString(36),name:'',cons:'',price:'',ded:50,fuel:'Pb95'};
+  modal(`<h3>${n?'Nowy pojazd':'Edytuj pojazd'}</h3><label>Nazwa pojazdu</label><input id="vn" value="${esc(v.name)}" placeholder="np. Hyundai i30">
+  <label>Rodzaj paliwa</label><select id="vt">${Object.keys(FUELS).map(k=>`<option value="${k}">${FUELS[k]}</option>`).join('')}</select>
+  <div class="row"><div><label>Spalanie (l/100 km)</label><input id="vc" inputmode="decimal" value="${esc(v.cons)}" placeholder="6,5"></div><div><label>Cena paliwa (zł/l)</label><input id="vp" inputmode="decimal" value="${esc(v.price)}" placeholder="6,20"></div></div>
+  <label>Odliczenie VAT od paliwa</label><select id="vd"><option value="0">0% – brak odliczenia</option><option value="50">50% – auto także prywatne</option><option value="100">100% – auto firmowe</option></select>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--t);margin-top:8px"><input type="checkbox" id="vf" style="width:auto;margin:0"> Pojazd domyślny</label>
+  <div class="row" style="margin-top:12px"><button class="btn n" id="vx">Anuluj</button><button class="btn g" id="vs">Zapisz</button></div>${n?'':'<button class="btn dl" id="vdel">Usuń pojazd</button>'}`);
+  $('#vt').value=v.fuel||'Pb95';$('#vd').value=String(v.ded||0);$('#vf').checked=V.def==v.id||(n&&!V.list.length);
+  $('#vx').onclick=vehPanel;
+  $('#vs').onclick=()=>{
+    const name=$('#vn').value.trim(),c=num($('#vc').value),p=num($('#vp').value),fuel=$('#vt').value;
+    if(!name)return toast('Podaj nazwę pojazdu',1);if(!(c>0&&c<=40))return toast('Spalanie: liczba od 0 do 40 l/100 km',1);if(!(p>0&&p<=30))return toast('Podaj cenę paliwa w zł/l',1);
+    const old=n?null:+v.price,pr=rc(p);
+    if(pr!==old||!v.upd)v.upd=dayOf(Date.now()); // data ostatniej zmiany ceny
+    Object.assign(v,{name,cons:c,price:pr,fuel,ded:+$('#vd').value});
+    if(n)V.list.push(v);
+    if($('#vf').checked)V.def=v.id;else if(V.def==v.id)V.def='';
+    saveV();vehPanel();toast('Zapisano pojazd');
+  };
+  if(!n)$('#vdel').onclick=()=>{if(!confirm('Usunąć pojazd? Zapisane sesje zachowają swoje dane.'))return;V.list=V.list.filter(x=>x.id!=v.id);if(V.def==v.id)V.def='';saveV();vehPanel()};
+}
+function startModal(){
+  const d=vById(V.def)||V.list[0];
+  modal(`<h3>Rozpoczynasz pomiar czasu pracy</h3><label>Pojazd</label><select id="sv">${V.list.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}<option value="">Bez pojazdu (bez kosztu paliwa)</option></select>
+  <div class="row" style="margin-top:14px"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn ok2" id="sok">START</button></div>`);
+  $('#sv').value=d?d.id:'';
+  $('#sok').onclick=()=>{if(T)return;const v=vById($('#sv').value);T={start:Date.now(),paused:0,pAt:null};if(v)Object.assign(T,{veh:v.id,vn:v.name,cons:v.cons,pr:v.price,ded:v.ded||0});saveT();cm();tmrRender()};
+}
+
+/* ---------- USTAWIENIA ---------- */
+
+/* ---------- PRACOWNICY ---------- */
+const saveE=()=>{abMark();aempFill();try{localStorage.setItem('emp',JSON.stringify(E))}catch(e){}};
+const ET={R:'Zdalny',A:'Pracownik A · Kraków',B:'Pracownik B · poza Krakowem'},eById=id=>E.list.find(x=>x.id==id);
+const prevKey=k=>{let[y,m]=k.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+m};
+function empCalc(e,sel,mk){ // wszystko liczone z zapisanych danych: stawka zlecenia jest zamrożona w momencie przypisania
+  const L=sel.filter(o=>(E.asg[o.id]||{}).e==e.id),c={n:L.length,mn:0,wn:0,rm:0,rw:0,dv:0,pr:0,pay:0};
+  L.forEach(o=>{const a=E.asg[o.id];o.svc=='Montaż'?(c.mn++,c.rm+=o.p):(c.wn++,c.rw+=o.p);c.dv+=eff(o);c.pr+=prov(o);c.pay+=a.pay!=null?a.pay:(a.r||0)});
+  const m=E.mo[e.id+'|'+mk]||{};
+  if(e.type=='R')c.pay=e.model=='h'?(+m.h||0)*e.rate:e.rate;
+  const v=vById(e.veh);c.km=(m.k0!=null&&m.k1!=null&&m.k1>=m.k0)?r2(m.k1-m.k0):0;
+  c.fuel=(e.type!='R'&&v&&c.km)?fuelCalc(c.km,v.cons,v.price,v.ded||0,V.fvat).fc:0;
+  ['rm','rw','dv','pr','pay','fuel'].forEach(k=>c[k]=r2(c[k]));
+  c.rev=r2(c.rm+c.rw+c.dv);c.cost=r2(c.pay+c.fuel+c.pr);c.profit=r2(c.rev-c.cost);c.margin=c.rev>0?r2(c.profit/c.rev*100):null;return c;
+}
+function empCostClose(y,m){ // koszt pracowników (wynagrodzenia + paliwo) zamykanego miesiąca; '' gdy brak pracowników
+  const mk=y+'-'+m;if(CL_ADJ&&CL_ADJ.mk==mk)return r2(Object.values(CL_ADJ.v).reduce((a,d)=>a+d.pay+d.fuel,0));
+  const rows=empOpenRows().filter(r=>r.mk==mk);return rows.length?r2(rows.reduce((a,r)=>a+r.c.pay+r.c.fuel,0)):'';
+}
+function empFreeze(y,m){ // przy zamknięciu miesiąca zapisz rozliczenie z wartościami z tej chwili
+  const mk=y+'-'+m,sel=S.orders.filter(o=>o.y==y&&o.m==m);
+  E.list.forEach(e=>{if(e.del&&!sel.some(o=>(E.asg[o.id]||{}).e==e.id))return;if(e.active===false&&!sel.some(o=>(E.asg[o.id]||{}).e==e.id))return;
+    const c=empCalc(e,sel,mk),a=CL_ADJ&&CL_ADJ.mk==mk&&CL_ADJ.v[e.id]; // korekty z etapu rozliczenia pracowników
+    if(a){c.n=a.n;c.pay=a.pay;c.fuel=a.fuel;c.adj=a.adj;c.note=a.note;empFin(c)}
+    E.snap[mk+'|'+e.id]=Object.assign(c,{name:e.name,type:e.type,student:!!e.student,rate:e.rate,at:dayOf(Date.now())})});
+  CL_ADJ=null;saveE();
+}
+function empStats(sel,mk){
+  const[my,mm]=mk.split('-').map(Number),lock=closed(my,mm),es=E.list.filter(e=>(lock&&E.snap[mk+'|'+e.id])||(!lock&&((!e.del&&e.active!==false)||sel.some(o=>(E.asg[o.id]||{}).e==e.id))));if(!es.length)return'';
+  const ln=(l,v,st)=>`<div class="line" style="padding:4px 0;border:0"><span class="mut">${l}</span><b class="k" style="${st||''}">${v}</b></div>`;
+  return`<div class="card"><h2>Pracownicy · ${lbl(mk)}${lock?' 🔒':''}</h2>`+es.map(e=>{const c=(lock&&E.snap[mk+'|'+e.id])||empCalc(e,sel,mk);
+    return`<div style="padding:10px 0;border-bottom:1px solid var(--b)"><div class="vl" style="border:0;padding:0"><b>${esc(e.name)}${e.student?' · student':''}</b><span class="mut">${ET[e.type]}</span></div>
+    ${e.type=='R'?'':ln('Zlecenia',c.n+' (montaże '+c.mn+', wymiarowania '+c.wn+')')+ln('Przychód',fmt(c.rev),'color:var(--gr)')+ln('Prowizja',c.pr?'−'+fmt(c.pr):fmt(0),'color:#fca5a5')}
+    ${ln('Wynagrodzenie',c.pay?'−'+fmt(c.pay):fmt(0),'color:#fca5a5')}${e.type=='R'?'':ln('Paliwo'+(c.km?' ('+c.km+' km)':''),c.fuel?'−'+fmt(c.fuel):fmt(0),'color:#fca5a5')}
+    ${ln('Zysk firmy',fmt(c.profit)+(c.margin!=null?' · '+c.margin+'%':''),'color:'+(c.profit<0?'#fca5a5':'var(--gr)')+';font-size:18px')}
+    ${c.adj&&c.adj.length?`<div class="note">Korekta: ${esc(c.adj.join('; '))}${c.note?' · '+esc(c.note):''}</div>`:''}<button class="sm${lock&&E.snap[mk+'|'+e.id]?' hide':''}" data-em="${esc(e.id)}" style="margin-top:6px">${e.type=='R'?(e.model=='h'?'GODZINY':'MIESIĄC'):'LICZNIK'}</button></div>`}).join('')+`</div>`;
+}
+function empMonth(id,mk){
+  const e=eById(id);if(!e)return;const K=id+'|'+mk,m=E.mo[K]||{},pk=E.mo[id+'|'+prevKey(mk)]||{},k0=m.k0!=null?m.k0:(pk.k1!=null?pk.k1:'');
+  if(e.type=='R'&&e.model!='h')return modal(`<h3>${esc(e.name)} · ${lbl(mk)}</h3><div class="mut">Wynagrodzenie miesięczne: ${fmt(e.rate)} – zmienisz je w ⚙ → Pracownicy.</div><button class="btn n" style="margin-top:12px" onclick="cm()">Zamknij</button>`);
+  modal(`<h3>${esc(e.name)} · ${lbl(mk)}</h3>${e.type=='R'?`<label>Przepracowane godziny</label><input id="mh" inputmode="decimal" value="${m.h??''}">`:
+   `<label>Stan licznika na początek miesiąca (km)</label><input id="mk0" inputmode="decimal" value="${k0}"><label>Stan licznika na koniec miesiąca (km)</label><input id="mk1" inputmode="decimal" value="${m.k1??''}"><div class="mut" style="margin-bottom:10px">Koniec miesiąca staje się początkiem następnego. Paliwo liczone ze spalania i ceny pojazdu przypisanego pracownikowi.</div>`}
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="mks">Zapisz</button></div>`);
+  $('#mks').onclick=()=>{
+    if(e.type=='R'){const h=num($('#mh').value);if(isNaN(h)||h<0)return toast('Podaj liczbę godzin',1);E.mo[K]=Object.assign(m,{h})}
+    else{const a=num($('#mk0').value),b=num($('#mk1').value);if(isNaN(a)||isNaN(b)||a<0)return toast('Podaj oba stany licznika',1);if(b<a)return toast('Koniec nie może być mniejszy niż początek',1);E.mo[K]=Object.assign(m,{k0:a,k1:b})}
+    saveE();cm();render();toast('Zapisano')};
+}
+$('#stats').addEventListener('click',e=>{const b=e.target.closest('[data-em]');if(b)empMonth(b.dataset.em,curKey())});
+function empPanel(){
+  const L=E.list.filter(x=>!x.del),all=S.orders;
+  modal(`<h3>Pracownicy</h3>${L.length?L.map(e=>{const os=all.filter(o=>(E.asg[o.id]||{}).e==e.id);return`<div class="vl"><span><b>${esc(e.name)}</b> <span class="badge ${e.active===false?'no':'ok'}">${e.active===false?'NIEAKTYWNY':'AKTYWNY'}</span>${e.student?' <span class="badge ok">STUDENT</span>':''}<br><span class="mut">${ET[e.type]} · ${e.type=='R'?(e.model=='h'?fmt(e.rate)+'/h':fmt(e.rate)+'/mies.'):fmt(e.rate)+'/zlecenie'}${e.veh&&vById(e.veh)?' · '+esc(vById(e.veh).name):''}<br>od ${e.start?fd(e.start):'—'} · zleceń: ${os.length} · przychód ${fmt(r2(os.reduce((a,o)=>a+o.p+eff(o),0)))} · wynagr. ${fmt(r2(os.reduce((a,o)=>{const a_=E.asg[o.id];return a+(a_.pay!=null?a_.pay:a_.r||0)},0)))}</span></span><span style="display:flex;flex-direction:column;gap:6px"><button class="sm" data-ee="${esc(e.id)}">EDYTUJ</button>${e.type=='B'&&e.active!==false?`<button class="sm" data-ec="${esc(e.id)}">KODY</button>`:''}</span></div>`}).join(''):'<div class="mut">Brak pracowników.</div>'}
+  <button class="btn g" id="eadd" style="margin-top:12px">+ DODAJ PRACOWNIKA</button><div class="row"><button class="btn n" id="eb">← Wróć</button><button class="btn n" onclick="cm()">Zamknij</button></div>`);
+  $('#eadd').onclick=()=>empForm();$('#eb').onclick=settings;document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>empForm(eById(b.dataset.ee)));document.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>codesModal(b.dataset.ec));
+}
+function empForm(e){
+  const n=!e;e=e||{id:'e'+Date.now().toString(36),name:'',type:'A',rate:60,avg:2,active:true,student:false,start:dayOf(Date.now()),veh:'',model:'m',hist:[]};
+  modal(`<h3>${n?'Nowy pracownik':'Edytuj pracownika'}</h3><label>Imię i nazwisko</label><input id="fn" value="${esc(e.name)}">
+  <label>Typ pracownika</label><select id="ft"><option value="R">Zdalny</option><option value="A">Pracownik A – Kraków</option><option value="B">Pracownik B – poza Krakowem</option></select>
+  <div id="fmw"><label>Model wynagrodzenia</label><select id="fm"><option value="m">Miesięczne</option><option value="h">Stawka godzinowa</option></select></div>
+  <label id="frl">Wynagrodzenie za zlecenie (zł)</label><input id="fr" inputmode="decimal" value="${e.rate}">
+  <div id="ffw"><label>Średni czas zlecenia (h)</label><input id="fa" inputmode="decimal" value="${e.avg??''}"><label>Samochód</label><select id="fv"><option value="">— brak —</option>${V.list.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}</select></div>
+  <label>Data rozpoczęcia współpracy</label><input type="date" id="fd" value="${e.start||''}">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="fac" style="width:auto;margin:0"> Aktywny</label>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--t);margin-top:8px"><input type="checkbox" id="fst" style="width:auto;margin:0"> Student (brutto wynagrodzenia = koszt firmy, bez automatycznych składek)</label>
+  <div class="row" style="margin-top:12px"><button class="btn n" id="fx">Anuluj</button><button class="btn g" id="fs">Zapisz</button></div>${n?'':'<button class="btn dl" id="fdel">Usuń pracownika</button>'}`);
+  $('#ft').value=e.type;$('#fm').value=e.model||'m';$('#fv').value=e.veh||'';$('#fac').checked=e.active!==false;$('#fst').checked=!!e.student;
+  const ui=()=>{const t=$('#ft').value;$('#fmw').classList.toggle('hide',t!='R');$('#ffw').classList.toggle('hide',t=='R');$('#frl').textContent=t=='R'?($('#fm').value=='h'?'Stawka godzinowa (zł/h)':'Wynagrodzenie miesięczne (zł)'):'Wynagrodzenie za zlecenie (zł) – pełne, bez dopłat za dojazd'};
+  $('#ft').onchange=()=>{const t=$('#ft').value;if(n){$('#fr').value=t=='A'?60:t=='B'?90:'';$('#fa').value=t=='A'?2:t=='B'?3:''}ui()};$('#fm').onchange=ui;ui();
+  $('#fx').onclick=empPanel;
+  $('#fs').onclick=()=>{
+    const name=$('#fn').value.trim(),t=$('#ft').value,r=num($('#fr').value);
+    if(!name)return toast('Podaj imię i nazwisko',1);if(isNaN(r)||r<0)return toast('Podaj poprawną stawkę',1);
+    if(!n&&r!==e.rate)(e.hist=e.hist||[]).push({d:dayOf(Date.now()),rate:e.rate}); // historia zmian stawki
+    Object.assign(e,{name,type:t,rate:r,model:t=='R'?$('#fm').value:'',avg:t=='R'?null:num($('#fa').value)||null,veh:t=='R'?'':$('#fv').value,start:$('#fd').value,active:$('#fac').checked,student:$('#fst').checked});
+    if(n)E.list.push(e);saveE();empPanel();toast('Zapisano pracownika');
+  };
+  if(!n)$('#fdel').onclick=()=>{if(!confirm('Usunąć pracownika? Historia jego zleceń i rozliczeń zostanie zachowana.'))return;e.del=true;e.active=false;saveE();empPanel();render()};
+}
+
+/* ---------- SYNCHRONIZACJA Z ARKUSZEM (sesje, pojazdy, pracownicy) ---------- */
+const abSave=()=>{try{localStorage.setItem('ab2',JSON.stringify({sv:AB.sv,d:AB.d}))}catch(e){}},abSaveB=()=>{try{localStorage.setItem('abb',JSON.stringify(AB.b))}catch(e){}};
+const abBlob=()=>JSON.stringify({th:TH,veh:V,emp:E});
+function abMark(){AB.d=1;AB.n++;abSave();clearTimeout(abT);abT=setTimeout(abPush,2500)}
+function abPersist(){aempFill();try{localStorage.setItem('tmrh',JSON.stringify(TH));localStorage.setItem('veh',JSON.stringify(V));localStorage.setItem('emp',JSON.stringify(E))}catch(e){}}
+function abApply(r){TH=Array.isArray(r.th)?r.th:[];V=Object.assign({list:[],def:'',fvat:8,last:{}},r.veh||{});E=Object.assign({list:[],asg:{},mo:{},snap:{}},r.emp||{});abPersist();tmrRender();render();syncFK()}
+const abHash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h>>>0};
+function abCollect(){ // wszystkie rekordy aplikacji: 'typ|klucz' -> {j: JSON, o: opis do arkusza}
+  const m={},put=(t,k,x,o)=>{m[t+'|'+k]={j:JSON.stringify(x),o:o||''}};
+  TH.forEach(x=>put('th',x.id,x,dayOf(x.start)+' '+hm(x.start)+'–'+hm(x.end)));
+  V.list.forEach(v=>put('veh',v.id,v,v.name));put('vmeta','_',{def:V.def,fvat:V.fvat,last:V.last||{}},'ustawienia pojazdów');
+  E.list.forEach(e=>put('emp',e.id,e,e.name+' · '+ET[e.type]+(e.del?' · usunięty':'')));
+  Object.keys(E.asg).forEach(k=>{const a=E.asg[k],e=eById(a.e),o=S.orders.find(q=>q.id==k);put('asg',k,a,(e?e.name:a.e)+' · '+fmt(a.pay!=null?a.pay:(a.r||0))+(o?' · '+o.d+' '+o.svc+' '+o.z:''))});
+  Object.keys(E.mo).forEach(k=>put('mo',k,E.mo[k],'licznik/godziny '+k));
+  Object.keys(E.snap).forEach(k=>{const x=E.snap[k];put('snap',k,x,'rozliczenie '+k+' · '+(x.name||'')+' · zysk '+fmt(x.profit||0))});
+  return m;
+}
+const abUp=(L,x)=>{const i=L.findIndex(q=>q.id==x.id);if(i<0)L.push(x);else L[i]=x};
+function abSet(t,k,o){if(t=='th')abUp(TH,o);else if(t=='veh')abUp(V.list,o);else if(t=='vmeta')Object.assign(V,{def:o.def,fvat:o.fvat,last:o.last||{}});else if(t=='emp')abUp(E.list,o);else if(t=='asg')E.asg[k]=o;else if(t=='mo')E.mo[k]=o;else if(t=='snap')E.snap[k]=o}
+function abDel(t,k){if(t=='th')TH=TH.filter(x=>x.id!=k);else if(t=='veh')V.list=V.list.filter(x=>x.id!=k);else if(t=='emp')E.list=E.list.filter(x=>x.id!=k);else if(t=='asg')delete E.asg[k];else if(t=='mo')delete E.mo[k];else if(t=='snap')delete E.snap[k]}
+function abApplyRecs(items){ // zmiany z innego urządzenia; lokalna, jeszcze niewysłana zmiana wygrywa
+  const cur=abCollect(),done=[];
+  items.forEach(it=>{const key=it.t+'|'+it.k;if(cur[key]&&AB.b[key]!==abHash(cur[key].j))return;
+    if(it.d){abDel(it.t,it.k);done.push(key);return}
+    let o;try{o=JSON.parse(it.j)}catch(e){return}abSet(it.t,it.k,o);done.push(key)});
+  const c2=abCollect();done.forEach(k=>{if(c2[k])AB.b[k]=abHash(c2[k].j);else delete AB.b[k]});
+  abSaveB();abPersist();tmrRender();render();syncFK();
+}
+async function abPush(){ // wysyła tylko to, co się zmieniło od ostatniej synchronizacji
+  const u=cfg.url||API_URL;if(!u||authFail)return;if(abBusy){abT=setTimeout(abPush,3000);return}
+  const cur=abCollect(),items=[],sp=k=>{const i=k.indexOf('|');return[k.slice(0,i),k.slice(i+1)]};
+  for(const k in cur){const h=abHash(cur[k].j);if(AB.b[k]!==h){const[t,kk]=sp(k);items.push({t,k:kk,j:cur[k].j,o:cur[k].o,h})}}
+  for(const k in AB.b)if(!(k in cur)){const[t,kk]=sp(k);items.push({t,k:kk,d:1,h:0})}
+  if(!items.length){if(AB.d){AB.d=0;abSave()}return}
+  abBusy=1;const mine=AB.n;
+  try{
+    for(let i=0;i<items.length;i+=200){const ch=items.slice(i,i+200);
+      await api({a:'recPush',items:ch.map(x=>({t:x.t,k:x.k,j:x.j,o:x.o,d:x.d}))});
+      ch.forEach(x=>{const k=x.t+'|'+x.k;if(x.d)delete AB.b[k];else AB.b[k]=x.h});abSaveB()}
+    if(AB.n==mine){AB.d=0;abSave()}
+  }catch(e){if(e.auth)authFail=true}
+  abBusy=0;
+}
+function abBoot(ap){ // ap = {ver, items?} z żądania startowego; wersję i rekordy nadaje serwer
+  if(!ap)return;
+  if(ap.items&&ap.items.length)abApplyRecs(ap.items);
+  if(ap.ver!=null&&ap.ver>AB.sv){AB.sv=ap.ver;abSave()}
+  if(!ap.ver&&!AB.lg&&!TH.length&&!E.list.length&&!V.list.length){AB.lg=1;abLegacy();return} // nowy telefon, a dane jeszcze w starym bloku JSON
+  abPush();
+}
+async function abLegacy(){
+  const u=cfg.url||API_URL;if(!u||authFail)return;
+  try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=appdata&pin='+encodeURIComponent(cfg.pin||'')+'&t='+Date.now()),d=await r.json();if(d&&d.v)abApply(JSON.parse(d.v))}catch(e){}
+  abPush();
+}
+addEventListener('online',()=>{if(AB.d)abPush()});
+
+/* ---------- ZAMYKANIE MIESIĄCA: ETAPY ROZLICZENIA PRACOWNIKÓW ---------- */
+let CL_ADJ=null;const oldClose=$('#cmb').onclick;
+function empFin(c){c.cost=r2(c.pay+c.fuel+c.pr);c.profit=r2(c.rev-c.cost);c.margin=c.rev>0?r2(c.profit/c.rev*100):null;return c}
+function closeFlow(){
+  const[y,m]=curKey().split('-').map(Number),mk=y+'-'+m,sel=S.orders.filter(o=>o.y==y&&o.m==m),s=sum(sel);
+  const es=E.list.filter(e=>(!e.del&&e.active!==false)||sel.some(o=>(E.asg[o.id]||{}).e==e.id));
+  CL_ADJ=null;if(!es.length)return oldClose(); // bez pracowników – zamykanie po staremu
+  const base={};es.forEach(e=>base[e.id]=empCalc(e,sel,mk));let ad={};
+  const ttl=n=>`<h3>${MN[m-1]} ${y} · etap ${n}/4</h3>`,fz=v=>String(v).replace('.',','),R=e=>e.type=='R';
+  function st1(){
+    const tc=r2(es.reduce((a,e)=>a+base[e.id].pay+base[e.id].fuel,0));
+    modal(`${ttl(1)}<h2>Podsumowanie firmy</h2>${sumHtml(s)}<div class="line"><span>Koszty pracowników (wynagrodzenia + paliwo)</span><b style="color:#fca5a5">−${fmt(tc)}</b></div><div class="line"><span><b>Wynik po kosztach pracowników</b></span><b class="gr">${fmt(r2(s.t-tc))}</b></div><div class="mut" style="margin-top:4px">Przed prowizją, VAT, ZUS i podatkiem – te wpiszesz w ostatnim etapie.</div>
+    <div class="row" style="margin-top:12px"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="c1">Dalej</button></div>`);$('#c1').onclick=st2;
+  }
+  function st2(){
+    modal(`${ttl(2)}<h2>Rozliczenie pracowników</h2><div class="mut">Wartości są pobrane z aplikacji. Możesz je poprawić – zmiana zostanie zapisana w rozliczeniu.</div>`+es.map(e=>{const c=base[e.id],d=ad[e.id]||{},auto=!R(e)&&c.pay===r2(c.n*e.rate);
+      return`<div style="padding:10px 0;border-bottom:1px solid var(--b)"><b>${esc(e.name)}</b> <span class="mut">${ET[e.type]}</span>${R(e)?'':`<div class="mut">montaże ${c.mn}, wymiarowania ${c.wn} · stawka ${fmt(e.rate)}${c.km?' · '+c.km+' km':''}</div>`}
+      <div class="row">${R(e)?'':`<div><label>Zlecenia</label><input class="cn" data-id="${esc(e.id)}" inputmode="numeric" value="${d.n??c.n}"></div>`}<div><label>Wynagrodzenie (zł)</label><input class="cp" data-id="${esc(e.id)}" data-rate="${e.rate}" data-auto="${auto?1:0}" inputmode="decimal" value="${fz(d.pay??c.pay)}"></div></div>
+      ${R(e)?'':`<label>Paliwo (zł)</label><input class="cf" data-id="${esc(e.id)}" inputmode="decimal" value="${fz(d.fuel??c.fuel)}">`}
+      <label>Powód korekty (opcjonalnie)</label><input class="cr" data-id="${esc(e.id)}" value="${esc(d.note||'')}">
+      <label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" class="cs" data-id="${esc(e.id)}" style="width:auto;margin:0"${(d.student??e.student)?' checked':''}> Student</label></div>`}).join('')+
+      `<div class="row" style="margin-top:12px"><button class="btn n" id="c2b">← Wróć</button><button class="btn g" id="c2">Dalej</button></div>`);
+    const q=(cl,id)=>document.querySelector('.'+cl+'[data-id="'+id+'"]');
+    document.querySelectorAll('.cn').forEach(i=>i.oninput=()=>{const p=q('cp',i.dataset.id);if(p.dataset.auto=='1'){const n=parseInt(i.value,10);if(n>=0)p.value=fz(r2(n*+p.dataset.rate))}});
+    document.querySelectorAll('.cp').forEach(i=>i.oninput=()=>i.dataset.auto=0);
+    $('#c2b').onclick=st1;
+    $('#c2').onclick=()=>{const nd={};
+      for(const e of es){const c=base[e.id],pay=num(q('cp',e.id).value),n=R(e)?0:parseInt(q('cn',e.id).value,10),fuel=R(e)?0:num(q('cf',e.id).value);
+        if(isNaN(pay)||pay<0||isNaN(fuel)||fuel<0||(!R(e)&&!(n>=0)))return toast('Sprawdź liczby u pracownika: '+e.name,1);
+        const adj=[];if(!R(e)&&n!==c.n)adj.push('zlecenia '+c.n+' → '+n);if(r2(pay)!==c.pay)adj.push('wynagrodzenie '+fmt(c.pay)+' → '+fmt(r2(pay)));if(!R(e)&&r2(fuel)!==c.fuel)adj.push('paliwo '+fmt(c.fuel)+' → '+fmt(r2(fuel)));
+        nd[e.id]={n:R(e)?0:n,pay:r2(pay),fuel:r2(fuel),adj,note:q('cr',e.id).value.trim(),student:q('cs',e.id).checked}}
+      ad=nd;st3()};
+  }
+  function st3(){
+    const fin=es.map(e=>({e,c:empFin(Object.assign({},base[e.id],{n:ad[e.id].n,pay:ad[e.id].pay,fuel:ad[e.id].fuel}))})),T={pay:r2(fin.reduce((a,x)=>a+x.c.pay,0)),fuel:r2(fin.reduce((a,x)=>a+x.c.fuel,0)),profit:r2(fin.reduce((a,x)=>a+x.c.profit,0))};
+    const ln=(l,v,st)=>`<div class="line" style="padding:4px 0;border:0"><span class="mut">${l}</span><b class="k" style="${st||''}">${v}</b></div>`;
+    modal(`${ttl(3)}<h2>Zatwierdzenie rozliczenia</h2>`+fin.map(({e,c})=>`<div style="padding:8px 0;border-bottom:1px solid var(--b)"><b>${esc(e.name)}${ad[e.id].student?' · student':''}</b>${R(e)?'':ln('Zlecenia',c.n)}${ln('Wynagrodzenie','−'+fmt(c.pay),'color:#fca5a5')}${R(e)?'':ln('Paliwo','−'+fmt(c.fuel),'color:#fca5a5')}${ln('Łączny koszt pracownika',fmt(c.pay+c.fuel))}${R(e)?'':ln('Zysk firmy',fmt(c.profit)+(c.margin!=null?' · '+c.margin+'%':''),'color:'+(c.profit<0?'#fca5a5':'var(--gr)'))}${ad[e.id].student?'<div class="mut">Student: kwota brutto = koszt firmy, bez automatycznych składek i podatków.</div>':''}${ad[e.id].adj.length?`<div class="note">Korekta: ${esc(ad[e.id].adj.join('; '))}${ad[e.id].note?' · '+esc(ad[e.id].note):''}</div>`:''}</div>`).join('')+
+      `<div class="line"><span><b>Razem wynagrodzenia + paliwo</b></span><b style="color:#fca5a5">−${fmt(r2(T.pay+T.fuel))}</b></div><div class="mut">Po zatwierdzeniu przejdziesz do ostatniego etapu: VAT, podatek i ZUS od księgowej (jak dotychczas). Miesiąc zamknie się dopiero tam.</div>
+      <div class="row" style="margin-top:12px"><button class="btn n" id="c3b">← Wróć</button><button class="btn g" id="c3">Zatwierdź</button></div>`);
+    $('#c3b').onclick=st2;
+    $('#c3').onclick=()=>{es.forEach(e=>{e.student=ad[e.id].student});saveE();CL_ADJ={mk,v:ad};oldClose()};
+  }
+  st1();
+}
+$('#cmb').onclick=closeFlow;
+
+/* ---------- HISTORIA → PRACOWNICY ---------- */
+let HP={e:'',m:''},HPR=[];
+const hpMonths=()=>{const k=new Set(S.orders.map(key));Object.keys(E.snap).forEach(q=>k.add(q.split('|')[0]));return[...k].sort((a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return y2-y1||m2-m1})};
+function hpRows(){ // zamknięte miesiące: zapisane rozliczenie; otwarte: liczone na żywo
+  const rows=[];(HP.m?[HP.m]:hpMonths()).forEach(mk=>{const[y,m]=mk.split('-').map(Number),lock=closed(y,m),sel=S.orders.filter(o=>key(o)==mk);
+    E.list.forEach(e=>{if(HP.e&&e.id!=HP.e)return;const sn=lock&&E.snap[mk+'|'+e.id],c=sn||empCalc(e,sel,mk);
+      if(!sn){if(e.type=='R'){if(lock||e.del||e.active===false||(e.start&&e.start.slice(0,7)>y+'-'+p2(m)))return}else if(!c.n)return}
+      rows.push({mk,e,c,lock:!!sn})})});
+  return rows.sort((a,b)=>{const[y1,m1]=a.mk.split('-').map(Number),[y2,m2]=b.mk.split('-').map(Number);return y2-y1||m2-m1||a.e.name.localeCompare(b.e.name)});
+}
+function hpRender(){
+  const rows=HPR=hpRows(),ms=hpMonths(),opt=(v,l,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(l)}</option>`,ag={};
+  rows.forEach(r=>{const a=ag[r.e.id]=ag[r.e.id]||{e:r.e,n:0,rev:0,pay:0,fuel:0,pr:0,cost:0,profit:0};['n','rev','pay','fuel','pr','cost','profit'].forEach(k=>a[k]+=r.c[k]||0)});
+  const L=Object.values(ag).sort((a,b)=>b.profit-a.profit),mx=Math.max(...L.map(a=>a.profit),0),ln=(l,v,st)=>`<div class="line" style="padding:4px 0;border:0"><span class="mut">${l}</span><b class="k" style="${st||''}">${v}</b></div>`;
+  $('#hp').innerHTML=`<div class="card"><label>Pracownik</label><select id="hpe">${opt('','Wszyscy',!HP.e)}${E.list.map(e=>opt(e.id,e.name+(e.del?' (usunięty)':''),HP.e==e.id)).join('')}</select><label>Miesiąc</label><select id="hpm">${opt('','Wszystkie miesiące',!HP.m)}${ms.map(k=>opt(k,lbl(k),HP.m==k)).join('')}</select><button class="btn n" id="hpx" style="margin:6px 0 0"${rows.length?'':' disabled'}>Eksportuj do CSV</button></div>
+  ${rows.length?`<div class="card"><h2>Porównanie · ${HP.m?lbl(HP.m):'wszystkie miesiące'}</h2>${L.map(a=>{const mg=a.rev>0?r2(a.profit/a.rev*100):null;return`<div style="padding:8px 0;border-bottom:1px solid var(--b)"><div class="vl" style="border:0;padding:0"><b>${esc(a.e.name)}</b><span class="mut">${ET[a.e.type]}</span></div>
+    <div style="height:6px;border-radius:3px;background:#262626;margin:6px 0"><div style="height:100%;border-radius:3px;width:${mx>0?Math.max(0,a.profit)/mx*100:0}%;background:var(--gr)"></div></div>
+    ${a.e.type=='R'?'':ln('Zlecenia',a.n)+ln('Przychód',fmt(r2(a.rev)),'color:var(--gr)')}${ln('Wynagrodzenie','−'+fmt(r2(a.pay)),'color:#fca5a5')}${a.e.type=='R'?'':ln('Paliwo','−'+fmt(r2(a.fuel)),'color:#fca5a5')}${ln('Łączny koszt',fmt(r2(a.cost)))}${ln('Zysk firmy',fmt(r2(a.profit))+(mg!=null?' · '+mg+'%':''),'color:'+(a.profit<0?'#fca5a5':'var(--gr)')+';font-size:18px')}</div>`}).join('')}</div>
+  <div class="card"><h2>Rozliczenia miesięczne</h2>${rows.map((r,i)=>`<div class="vl" data-hp="${i}" style="cursor:pointer"><span><b>${lbl(r.mk)}</b>${r.lock?' 🔒':' <span class="mut">(otwarty)</span>'}<br><span class="mut">${esc(r.e.name)}${r.e.type=='R'?'':' · '+r.c.n+' '+pl(r.c.n)}${r.c.adj&&r.c.adj.length?' · korekta':''}</span></span><span style="text-align:right"><b style="color:${r.c.profit<0?'#fca5a5':'var(--gr)'}">${fmt(r.c.profit)}</b><br><span class="mut">koszt ${fmt(r.c.cost)}</span></span></div>`).join('')}</div>`:'<div class="card mut">Brak rozliczeń pracowników dla tego wyboru. Przypisz pracownika do zleceń (edycja zlecenia) lub dodaj pracownika zdalnego w ⚙ → Pracownicy.</div>'}`;
+  $('#hpe').onchange=e=>{HP.e=e.target.value;hpRender()};$('#hpm').onchange=e=>{HP.m=e.target.value;hpRender()};$('#hpx').onclick=hpExport;
+  document.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>hpDetail(HPR[+b.dataset.hp]));
+}
+function hpDetail(r){
+  const c=r.c,e=r.e,ln=(l,v,st)=>`<div class="line"><span>${l}</span><b class="k" style="${st||''}">${v}</b></div>`,R=e.type=='R';
+  modal(`<h3>${esc(e.name)} · ${lbl(r.mk)}${r.lock?' 🔒':''}</h3><div class="mut" style="margin-bottom:8px">${ET[e.type]}${c.student||e.student?' · student':''}${c.rate!=null||e.rate!=null?' · stawka '+fmt(c.rate!=null?c.rate:e.rate):''}${c.at?' · zamknięto '+fd(c.at):' · miesiąc otwarty, dane na żywo'}</div>
+  ${R?'':ln('Zlecenia',c.n+' (montaże '+(c.mn||0)+', wymiarowania '+(c.wn||0)+')')+ln('Przychód z montaży',fmt(c.rm||0),'color:var(--gr)')+ln('Przychód z wymiarowań',fmt(c.rw||0),'color:var(--gr)')+ln('Dojazdy (przychód firmy)',fmt(c.dv||0),'color:var(--gr)')+ln('Prowizja','−'+fmt(c.pr||0),'color:#fca5a5')}
+  ${ln('Wynagrodzenie','−'+fmt(c.pay),'color:#fca5a5')}${R?'':ln('Paliwo'+(c.km?' ('+c.km+' km)':''),'−'+fmt(c.fuel),'color:#fca5a5')}${ln('Łączny koszt',fmt(c.cost))}${R?'':ln('Zysk firmy',fmt(c.profit)+(c.margin!=null?' · '+c.margin+'%':''),'color:'+(c.profit<0?'#fca5a5':'var(--gr)'))}
+  ${c.adj&&c.adj.length?`<div class="note">Korekta: ${esc(c.adj.join('; '))}${c.note?' · '+esc(c.note):''}</div>`:''}
+  <button class="btn n" style="margin-top:12px" onclick="cm()">Zamknij</button>`);
+}
+function hpExport(){
+  const f=n=>String(n==null?0:n).replace('.',','),q=v=>{v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const H=['Miesiąc','Pracownik','Typ','Zlecenia','Montaże','Wymiarowania','Przychód','Prowizja','Wynagrodzenie','Paliwo','Km','Koszt łącznie','Zysk firmy','Marża %','Status','Korekta'];
+  const body=HPR.map(r=>{const c=r.c;return[lbl(r.mk),r.e.name,ET[r.e.type],c.n,c.mn||0,c.wn||0,f(c.rev),f(c.pr),f(c.pay),f(c.fuel),f(c.km),f(c.cost),f(c.profit),c.margin==null?'':f(c.margin),r.lock?'zamknięty':'otwarty',(c.adj||[]).join(' | ')+(c.note?' · '+c.note:'')].map(q).join(';')});
+  const name='pracownicy-'+(HP.m||'wszystko')+'-'+dayOf(Date.now())+'.csv',file=new File(['\ufeff'+[H.join(';')].concat(body).join('\r\n')],name,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- TIMER: pracownicy (bez ich czasu pracy – timer mierzy tylko Twój czas) ---------- */
+const empPay=o=>{const a=E.asg[o.id];return a?(a.pay!=null?a.pay:(a.r||0)):0}; // wynagrodzenie pracownika za zlecenie (0 gdy robisz je sam)
+function empOpenRows(){ // koszty pracowników w miesiącach, które są jeszcze otwarte
+  const ks=new Set(S.orders.filter(x=>!closed(x.y,x.m)).map(key));ks.add(NK);const rows=[];
+  ks.forEach(mk=>{const[y,m]=mk.split('-').map(Number);if(closed(y,m))return;const sel=S.orders.filter(o=>key(o)==mk);
+    E.list.forEach(e=>{const c=empCalc(e,sel,mk);if(e.type=='R'){if(e.del||e.active===false||(e.start&&e.start.slice(0,7)>y+'-'+p2(m)))return}else if(!c.n)return;rows.push({mk,e,c})})});
+  return rows;
+}
+function empTimerCard(er){
+  if(!er.length)return'';const ag={};
+  er.forEach(r=>{const a=ag[r.e.id]=ag[r.e.id]||{e:r.e,n:0,km:0,pay:0,fuel:0,profit:0};a.n+=r.c.n;a.km+=r.c.km;a.pay+=r.c.pay;a.fuel+=r.c.fuel;a.profit+=r.c.profit});
+  const ln=(l,x,st)=>`<div class="line" style="padding:5px 0;border:0"><span class="mut">${l}</span><b style="${st||'color:var(--t)'}">${x}</b></div>`;
+  const L=Object.values(ag);
+  return`<div class="card" style="margin-top:12px"><h2>Pracownicy · bieżący miesiąc</h2><div class="mut" style="margin-bottom:6px">Czas ich pracy nie wchodzi do Twojego timera – Twoja stawka na godzinę liczy się z Twojego czasu, po odjęciu ich kosztów.</div>`+
+   L.map(a=>`<div style="padding:8px 0;border-top:1px solid var(--b)"><b>${esc(a.e.name)}</b> <span class="mut">${ET[a.e.type]}</span>${a.e.type=='R'?'':ln('Zlecenia',a.n)+ln('Przejechane km',a.km.toLocaleString('pl-PL',{maximumFractionDigits:1})+' km')}${ln('Wynagrodzenie','−'+fmt(r2(a.pay)),'color:#fca5a5')}${a.e.type=='R'?'':ln('Paliwo','−'+fmt(r2(a.fuel)),'color:#fca5a5')+ln('Zysk firmy z pracownika',fmt(r2(a.profit)),'color:'+(a.profit<0?'#fca5a5':'var(--gr)'))}</div>`).join('')+
+   `<div class="line" style="margin-top:6px"><span><b>Koszty pracowników razem</b></span><b style="color:#fca5a5">−${fmt(r2(L.reduce((x,a)=>x+a.pay+a.fuel,0)))}</b></div></div>`;
+}
+
+/* ---------- PRACOWNIK B: wklejanie wielu kodów pocztowych ---------- */
+function parseCodes(text,defSvc){ // każdy znaleziony kod = jedno zlecenie; słowo „mont…” / „wym…” w linii zmienia usługę
+  const items=[];let skipped=0;
+  String(text).split(/\r?\n/).forEach(line=>{
+    if(!line.trim())return;const svc=/mont/i.test(line)?'Montaż':/wym/i.test(line)?'Wymiarowanie':defSvc;let f=0,m;const re=/(^|\D)(\d{2})-?(\d{3})(?!\d)/g;
+    while((m=re.exec(line))){items.push({z:m[2]+'-'+m[3],svc});f++;re.lastIndex=m.index+m[0].length-0}
+    if(!f)skipped++;
+  });
+  return{items,skipped};
+}
+function codesModal(id){
+  const e=eById(id);if(!e)return;const td=dayOf(Date.now());
+  modal(`<h3>Kody pocztowe · ${esc(e.name)}</h3><div class="mut" style="margin-bottom:8px">Wklej listę kodów (po jednym w linii lub po przecinku). Każdy kod to jedno zlecenie przypisane do pracownika. Pracownik dostaje stałą stawkę ${fmt(e.rate)} za zlecenie – strefa nie dolicza mu dojazdu, służy do analizy lokalizacji i przychodu firmy.</div>
+  <label>Usługa (gdy w linii nie ma słowa „montaż” / „wymiarowanie”)</label><select id="cs"><option>Wymiarowanie</option><option>Montaż</option></select>
+  <label>Data zleceń</label><input type="date" id="cd" value="${td}" min="${dayOf(Date.now()-60*864e5)}" max="${td}"><div class="mut" style="font-size:12px;margin-top:-4px">Najwcześniej 60 dni wstecz – starsze daty serwer zamieniłby na dzisiejszą.</div>
+  <label>Kody pocztowe</label><textarea id="ct" rows="6" placeholder="32-050&#10;32-060 montaż&#10;30-001, 32-020"></textarea>
+  <div id="cpv" class="mut" style="margin:8px 0"></div>
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="cok" disabled>Dodaj</button></div>`);
+  let busy=0;
+  const upd=()=>{const r=parseCodes($('#ct').value,$('#cs').value),zs={};let dv=0,unk=0;
+    r.items.forEach(i=>{const d=dj(i.z);if(d){zs[d.k]=(zs[d.k]||0)+1;dv+=d.p}else unk++});
+    $('#cpv').innerHTML=r.items.length?`<b style="color:var(--t)">${r.items.length} zleceń</b> · wynagrodzenie pracownika ${fmt(r2(r.items.length*e.rate))} · dojazdy (przychód firmy) ${fmt(r2(dv))}<br>Strefy: ${Object.keys(zs).sort().map(k=>k+' ×'+zs[k]).join(', ')||'—'}${unk?` · <span style="color:#fca5a5">${unk} kodów spoza cennika (dojazd 0 zł)</span>`:''}${r.skipped?`<br>Pominięto ${r.skipped} linii bez kodu`:''}`:'Brak rozpoznanych kodów.';
+    $('#cok').disabled=!r.items.length;$('#cok').textContent=r.items.length?'Dodaj '+r.items.length+' zleceń':'Dodaj'};
+  $('#ct').oninput=upd;$('#cs').onchange=upd;upd();
+  $('#cok').onclick=()=>{if(busy)return;const r=parseCodes($('#ct').value,$('#cs').value),d=$('#cd').value;
+    if(!r.items.length||!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast('Wybierz datę',1);if(d>dayOf(Date.now()))return toast('Data nie może być w przyszłości',1);if(d<dayOf(Date.now()-60*864e5))return toast('Data może być najwyżej 60 dni wstecz',1);
+    const[y,m]=d.split('-').map(Number);if(closed(y,m))return toast('Ten miesiąc jest zamknięty',1);
+    busy=1;$('#cok').disabled=true;const nw=new Date(),t=d==dayOf(Date.now())?p2(nw.getHours())+':'+p2(nw.getMinutes())+':'+p2(nw.getSeconds()):'12:00:00';
+    r.items.forEach(i=>{const oid=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+      enq({a:'add',vat:VAT(),o:{id:oid,svc:i.svc,st:'Zakończone',n:'',z:i.z,dj:dj(i.z)?.p||0,d,t}});
+      E.asg[oid]={e:e.id,r:e.rate,pay:null,at:dayOf(Date.now())}});
+    saveE();cm();render();toast('Dodano '+r.items.length+' zleceń dla '+e.name)};
+}
+function settings(){
+  modal(`<h3>Ustawienia</h3><button class="btn n" id="sg">Ogólne<small>Adres, VAT, PIN</small></button><button class="btn n" id="sk">Koszt dojazdu<small>Pojazdy i ceny paliwa</small></button><button class="btn n" id="sp">Pracownicy<small>Typy, stawki, samochody, rozliczenia</small></button><button class="btn n" id="sb">Kopia zapasowa<small>Eksport i import sesji timera</small></button><button class="btn n" onclick="cm()">Zamknij</button>`);
+  $('#sg').onclick=genSettings;$('#sk').onclick=vehPanel;$('#sb').onclick=backupPanel;$('#sp').onclick=empPanel;
+}
+function backupPanel(){
+  modal(`<h3>Kopia zapasowa</h3><div class="mut" style="margin-bottom:10px">Sesje timera i pojazdy są zapisane tylko w tym telefonie. Wyeksportuj plik i wczytaj go na nowym telefonie.</div>
+  <div class="mut" style="margin-bottom:12px">W tym telefonie: <b class="gr">${TH.length}</b> sesji · <b class="gr">${V.list.length}</b> pojazdów · <b class="gr">${E.list.filter(x=>!x.del).length}</b> pracowników<br>${(cfg.url||API_URL)?(AB.d?'⏳ Czeka na wysłanie do arkusza':'✓ Zsynchronizowane z arkuszem („Dane aplikacji”)'):'Brak adresu arkusza – dane tylko w telefonie'}</div>
+  <button class="btn g" id="bx">Eksportuj do pliku</button><button class="btn n" id="bi">Importuj z pliku</button><input type="file" id="bf" accept=".json,application/json" class="hide">
+  <div class="row"><button class="btn n" id="bb">← Wróć</button><button class="btn n" onclick="cm()">Zamknij</button></div>`);
+  $('#bb').onclick=settings;
+  $('#bx').onclick=()=>{
+    const name='zlecenia-kopia-'+dayOf(Date.now())+'.json',file=new File([JSON.stringify({app:'zlecenia',v:2,at:Date.now(),th:TH,veh:V,emp:E})],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  };
+  $('#bi').onclick=()=>$('#bf').click();
+  $('#bf').onchange=async()=>{
+    const f=$('#bf').files[0];if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());if(d.app!=='zlecenia'||!Array.isArray(d.th))throw 0;
+      const have=new Set(TH.map(x=>x.id));let add=0;
+      d.th.forEach(x=>{if(x&&x.id&&!have.has(x.id)&&isFinite(x.start)&&isFinite(x.end)&&x.end>x.start){TH.push(x);have.add(x.id);add++}});
+      let av=0;
+      if(d.veh&&Array.isArray(d.veh.list)){const hv=new Set(V.list.map(v=>v.id));d.veh.list.forEach(v=>{if(v&&v.id&&!hv.has(v.id)){V.list.push(v);av++}});if(!V.def&&d.veh.def)V.def=d.veh.def;if(!av&&!V.list.length&&d.veh.fvat!=null)V.fvat=d.veh.fvat;if(av&&d.veh.fvat!=null&&V.list.length==av)V.fvat=d.veh.fvat}
+      if(d.emp&&Array.isArray(d.emp.list)){const he=new Set(E.list.map(x=>x.id));d.emp.list.forEach(x=>{if(x&&x.id&&!he.has(x.id))E.list.push(x)});Object.keys(d.emp.asg||{}).forEach(k=>{if(!E.asg[k])E.asg[k]=d.emp.asg[k]});Object.keys(d.emp.mo||{}).forEach(k=>{if(!E.mo[k])E.mo[k]=d.emp.mo[k]});saveE()}
+      saveT();saveV();tmrRender();render();backupPanel();toast('Zaimportowano: '+add+' sesji, '+av+' pojazdów');
+    }catch(e){toast('Nieprawidłowy plik kopii zapasowej',1)}
+  };
+}
+function genSettings(){
+  modal(`<h3>Ustawienia</h3><label>Adres Apps Script (wdrożenie jako aplikacja internetowa)</label><input id="cu" value="${esc(cfg.url||API_URL)}" placeholder="https://script.google.com/macros/s/.../exec">
+  <label>Stawka VAT (%)</label><input id="cv" inputmode="decimal" value="${VAT()}">
+  <label>Prowizja firmy od zlecenia (%) – zapisuje się też w arkuszu (Ustawienia) i na panelu</label><input id="cr" inputmode="decimal" value="${PROVT()}">
+  <label>Cena montażu (zł) – przychód firmy; dotyczy nowych zleceń</label><input id="cpm" inputmode="decimal" value="${String(price('Montaż')).replace('.',',')}">
+  <label>Cena wymiarowania (zł) – przychód firmy; dotyczy nowych zleceń</label><input id="cpw" inputmode="decimal" value="${String(price('Wymiarowanie')).replace('.',',')}">
+  <label>PIN (jeśli ustawiony w arkuszu)</label><input id="cp" type="password" inputmode="numeric" value="${esc(cfg.pin||'')}">
+  <div class="row"><button class="btn n" onclick="cm()">Anuluj</button><button class="btn g" id="cs">Zapisz</button></div>`);
+  $('#cs').onclick=()=>{
+    const v=parseFloat($('#cv').value.replace(',','.'));if(isNaN(v)||v<0)return toast('Nieprawidłowa stawka VAT',1);
+    const pv=parseFloat($('#cr').value.replace(',','.'));if(isNaN(pv)||pv<0||pv>100)return toast('Nieprawidłowa prowizja (0–100%)',1);
+    const pm=parseFloat($('#cpm').value.replace(',','.')),pw=parseFloat($('#cpw').value.replace(',','.'));if(isNaN(pm)||isNaN(pw)||pm<=0||pw<=0)return toast('Nieprawidłowa cena usługi',1);
+    const chP=r2(pm)!==r2(price('Montaż'))||r2(pw)!==r2(price('Wymiarowanie'));
+    authFail=false;cfg={url:$('#cu').value.trim(),vat:v,prov:pv,pin:$('#cp').value.trim(),pp:pv};localStorage.setItem('cfg',JSON.stringify(cfg));cm();
+    if(!(cfg.url||API_URL)){load();return}
+    api({a:'setCfg',prov:pv}).then(()=>chP?api({a:'setPrice',m:pm,w:pw}):0).then(()=>{delete cfg.pp;try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}render();toast('Zapisano ustawienia')}).catch(e=>{toast((e.msg||'Błąd')+' – prowizja zsynchronizuje się później; jeśli zmieniałeś ceny, sprawdź, czy wdrożono nowy Code1.gs',1);load()});
+  };
+}
+function applyCennik(d){ // cennik z arkusza (jeśli jest), inaczej wbudowany
+  if(!d||d.error||!d.zones||!Object.keys(d.zones).length)return;
+  Object.assign(ZP,d.strefy||{});for(const k in ZM)delete ZM[k];
+  for(const k in d.zones)d.zones[k].split(' ').forEach(c=>{if(c)ZM[c.slice(0,2)+'-'+c.slice(2)]=k});render();
+}
+async function loadCennik(){ // zapasowo (starszy serwer)
+  const u=cfg.url||API_URL;if(!u)return;
+  try{const r=await fetch(u+(u.includes('?')?'&':'?')+'action=cennik&pin='+encodeURIComponent(cfg.pin||'')+'&t='+Date.now());applyCennik(await r.json())}catch(e){}
+}
+async function bootApi(){ // jedno żądanie: stan + cennik + dane aplikacji
+  try{const r=await api({a:'boot',av:AB.sv});if(r){applyCennik(r.cn);abBoot(r.ap)}}
+  catch(e){if(/Nieznana akcja/.test(e.msg||'')){loadCennik();await api();return}throw e}
+}
+function setSync(t,retry){const e=$('#sync');if(!t){e.classList.add('hide');return}e.innerHTML='<span>'+esc(t)+'</span>'+(retry?'<button class="sm" id="sret">PONÓW</button>':'');e.classList.remove('hide');if(retry)$('#sret').onclick=()=>{loadTry=0;load();flush()}}
+function load(){
+  clearTimeout(load.t);setSync(S.orders.length?'Dane z pamięci · synchronizacja…':'Wczytywanie danych…');
+  bootApi().then(()=>{loadTry=0;lastLoad=Date.now();setSync('');syncFK();flush();if(cfg.pp!=null)api({a:'setCfg',prov:cfg.pp}).then(()=>{delete cfg.pp;try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}}).catch(()=>{});const miss=S.orders.filter(o=>o.dj==null||(o.dj===0&&dj(o.z)&&dj(o.z).k!='K'));if(miss.length)api({a:'fill',items:miss.map(o=>({id:o.id,dj:dj(o.z)?.p||0}))}).catch(()=>{})})
+  .catch(e=>{const w=(cfg.url||API_URL)?[2000,5000,10000,20000][loadTry++]:0;setSync((e.msg||'Błąd połączenia')+(w?' Ponawiam automatycznie…':''),1);if(w)load.t=setTimeout(load,w)})
+}
+addEventListener('online',()=>{flush();syncFK();if(Date.now()-lastLoad>5000)load()}); // wrócił zasięg → od razu wyślij zaległości
+setInterval(()=>{flush();syncFK()},20000); // oraz próbuj co 20 s, gdy coś czeka
+newA();chk();render();pendUI();load();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
